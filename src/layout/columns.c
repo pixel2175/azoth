@@ -184,8 +184,12 @@ consumeorexpel(const Arg *arg)
 		sel->column = pos;
 	} else {
 		wl_list_for_each(c, &clients, link)
-			if (incolumns(c, selmon) && c->column == sel->column + arg->i)
+			if (incolumns(c, selmon) && c->column == sel->column + arg->i) {
+				/* a fullscreen window keeps its column to itself */
+				if (c->isfullscreen)
+					return;
 				last = c;
+			}
 		if (!last)
 			return;
 		sel->column = last->column;

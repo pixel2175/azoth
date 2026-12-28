@@ -25,7 +25,7 @@ applybounds(Client *c, struct wlr_box *bbox)
 	}
 
 	/* columns may be scrolled out of the output */
-	if (isscrolled(c))
+	if (isscrolled(c) || (c->isfullscreen && !c->isfloating))
 		return;
 
 	if (c->geom.x >= bbox->x + bbox->width)
@@ -51,12 +51,17 @@ retarget(Client *c, Spring *s, int delta, int kind)
 void
 applygeom(Client *c)
 {
-	Client *p = client_get_parent(c);
+	Client *t, *p = client_get_parent(c);
 	struct wlr_box box;
-	int width, height;
+	int width, height, overfs = 0;
+
+	/* floating windows share the layer of a tiled fullscreen one, to get above it */
+	wl_list_for_each(t, &clients, link)
+		overfs |= c->isfloating && t->isfullscreen && !t->isfloating
+				&& t->mon == c->mon && t->ws == c->ws;
 
 	wlr_scene_node_reparent(&c->scene->node, layers[c->isfullscreen
-			|| (p && p->isfullscreen) ? LyrFS
+			|| (p && p->isfullscreen) || overfs ? LyrFS
 			: c->isfloating ? LyrFloat
 			: LyrTile]);
 

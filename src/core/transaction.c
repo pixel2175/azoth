@@ -87,6 +87,9 @@ transactionapply(void)
 	}
 
 	wl_list_for_each(m, &mons, link) {
+		/* floating windows may have been moved above it */
+		if ((c = focustop(m)) && c->isfullscreen)
+			wlr_scene_node_raise_to_top(&c->scene->node);
 		if (m->wlr_output->enabled)
 			wlr_scene_node_set_enabled(&m->fullscreen_bg->node,
 					!overviewactive(m) && !springactive(&m->wsview)

@@ -82,7 +82,8 @@ shownbox(Client *c, struct wlr_box *box, int *clipped)
 				1 + 2 * (int)c->bw),
 	};
 	visible = moving ? fabs(away + offy / m->m.height) < 1 : VISIBLEON(c, m);
-	*clipped = moving || isscrolled(c);
+	*clipped = moving || isscrolled(c)
+			|| (c->isfullscreen && !c->isfloating);
 	if (visible && *clipped)
 		visible = wlr_box_intersection(&part, box, &m->m);
 	return visible;

@@ -103,7 +103,9 @@ focustop(Monitor *m)
 	Client *c, *fs = NULL;
 
 	wl_list_for_each(c, &fstack, flink) {
-		if (VISIBLEON(c, m) && c->isfullscreen) {
+		/* a tiled one only while its column is focused */
+		if (VISIBLEON(c, m) && c->isfullscreen
+				&& (c->isfloating || c == focusedtile(m))) {
 			fs = c;
 			break;
 		}
@@ -111,7 +113,8 @@ focustop(Monitor *m)
 
 	/* A fullscreen client's children are shown above it */
 	wl_list_for_each(c, &fstack, flink)
-		if (VISIBLEON(c, m) && (!fs || c == fs || client_get_parent(c) == fs))
+		if (VISIBLEON(c, m) && (!fs || c == fs || client_get_parent(c) == fs
+				|| (c->isfloating && !fs->isfloating)))
 			return c;
 	return NULL;
 }

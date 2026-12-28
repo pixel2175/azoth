@@ -6,10 +6,21 @@
  * The windows of a column are tiled from top to bottom, in the order of the
  * clients list */
 
+static Client *
+fullscreenin(Monitor *m, int column)
+{
+	Client *c;
+
+	wl_list_for_each(c, &fstack, flink)
+		if (incolumns(c, m) && c->column == column && c->isfullscreen)
+			return c;
+	return NULL;
+}
+
 void
 scroll(Monitor *m)
 {
-	Client *c, *focus = focusedtile(m);
+	Client *c, *fs, *focus = focusedtile(m);
 	int i, ncols = 0, x, total = 0, fx = 0, fw = 0, *offset, center, mid;
 
 	wl_list_for_each(c, &clients, link)
@@ -21,7 +32,8 @@ scroll(Monitor *m)
 	for (i = 0; i < ncols; i++) {
 		wl_list_for_each(c, &clients, link) {
 			if (incolumns(c, m) && c->column == i) {
-				int w = (int)roundf(m->w.width * columnwidth(c));
+				int w = fullscreenin(m, i) ? m->m.width
+						: (int)roundf(m->w.width * columnwidth(c));
 
 				if (i == focus->column) {
 					fx = total;
@@ -51,6 +63,10 @@ scroll(Monitor *m)
 	/* a gap is left at a side only to keep the focused column where it is */
 	*offset = MAX(MIN(0, mid), MIN(*offset, MAX(total - m->w.width, fx)));
 
+	/* a focused fullscreen column lines up with the output */
+	if (!dragged && fullscreenin(m, focus->column))
+		*offset = fx + m->w.x - m->m.x;
+
 	for (i = 0, x = 0; i < ncols; i++) {
 		int n = 0, j = 0, y = 0, w = 0;
 
@@ -59,6 +75,11 @@ scroll(Monitor *m)
 				w = (int)roundf(m->w.width * columnwidth(c));
 				n += !c->isfullscreen;
 			}
+		}
+		if ((fs = fullscreenin(m, i))) {
+			w = m->m.width;
+			resize(fs, (struct wlr_box){.x = m->w.x + x - *offset, .y = m->m.y,
+					.width = w, .height = m->m.height}, 0);
 		}
 		wl_list_for_each(c, &clients, link) {
 			if (!incolumns(c, m) || c->column != i || c->isfullscreen)

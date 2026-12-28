@@ -175,7 +175,7 @@ focuscolumn(const Arg *arg)
 {
 	Client *c, *t, *sel = focustop(selmon);
 
-	if (!sel || sel->isfullscreen || !(t = focusedtile(selmon)))
+	if (!sel || (sel->isfullscreen && sel->isfloating) || !(t = focusedtile(selmon)))
 		return;
 	wl_list_for_each(c, &fstack, flink) {
 		if (VISIBLEON(c, selmon) && !c->isfloating && c != dragged
