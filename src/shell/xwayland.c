@@ -52,6 +52,7 @@ commitx11(struct wl_listener *listener, void *data)
 
 	transactioncommit(c, surface->current.width == c->geom.width - 2 * (int)c->bw
 			&& surface->current.height == c->geom.height - 2 * (int)c->bw);
+	roundclient(c);
 	client_get_drawn_size(c, &width, &height);
 	/* the border of a floating window follows what is drawn */
 	if (c->mon && c->isfloating && !c->isfullscreen && !c->resize_serial

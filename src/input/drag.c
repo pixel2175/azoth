@@ -22,7 +22,18 @@ static double fx, fy;                   /* grabbed point, as a share of the wind
 static int fromoverview;
 static int held;                        /* ticks spent at the top or bottom */
 static struct wlr_scene_tree *tree;     /* the highlight and the copy */
+static struct wlr_scene_rect *hint;     /* kept, so that it is only redrawn */
+static struct wlr_scene_tree *copy;     /* only made for the overview */
 static struct wl_event_source *timer;
+
+/* Puts a held window back among the others */
+static void
+dropclient(Client *c)
+{
+	if (c->scene->node.parent == layers[LyrOverlay])
+		wlr_scene_node_reparent(&c->scene->node,
+				layers[c->isfloating ? LyrFloat : LyrTile]);
+}
 
 /* The workspace under the pointer, and where on it */
 static Monitor *
@@ -83,16 +94,16 @@ dragdraw(void)
 {
 	Client *c = dragged;
 	Monitor *m;
-	struct wlr_scene_node *node, *tmp;
-	struct wlr_scene_rect *rect;
 	struct wlr_box box, part;
 	Drop drop;
 	double x, y, s, ox, oy, gx, gy;
 	float color[4];
-	int ws, newws, nx, ny, i;
+	int ws, newws, nx, ny, i, showhint = 0;
 
-	wl_list_for_each_safe(node, tmp, &tree->children, link)
-		wlr_scene_node_destroy(node);
+	if (copy) {
+		wlr_scene_node_destroy(&copy->node);
+		copy = NULL;
+	}
 	if (!(m = pointedat(&ws, &newws, &x, &y, &s)))
 		return;
 	ox = cursor->x - (x - m->m.x) * s;
@@ -115,10 +126,16 @@ dragdraw(void)
 			color[i] = hintcolor[i] * hintcolor[3]; /* premultiplied */
 		color[3] = hintcolor[3];
 		if (wlr_box_intersection(&part, &box, &m->m)) {
-			rect = wlr_scene_rect_create(tree, part.width, part.height, color);
-			wlr_scene_node_set_position(&rect->node, part.x, part.y);
+			if (!hint)
+				hint = wlr_scene_rect_create(tree, 0, 0, color);
+			wlr_scene_rect_set_size(hint, part.width, part.height);
+			wlr_scene_rect_set_color(hint, color);
+			wlr_scene_node_set_position(&hint->node, part.x, part.y);
+			showhint = 1;
 		}
 	}
+	if (hint)
+		wlr_scene_node_set_enabled(&hint->node, showhint);
 
 	if (c->isfloating) {
 		floatorigin(m, x, y, s, &nx, &ny);
@@ -128,8 +145,18 @@ dragdraw(void)
 		gx = cursor->x - fx * c->geom.width * s;
 		gy = cursor->y - fy * c->geom.height * s;
 	}
-	clonenode(&c->scene->node, tree, gx, gy, s,
-			c->isfloating ? 1 : GHOST_ALPHA, &sgeom);
+	if (!overview) {
+		/* move the window itself: nothing is rebuilt, and it keeps its effects */
+		wlr_scene_node_reparent(&c->scene->node, layers[LyrOverlay]);
+		wlr_scene_node_raise_to_top(&c->scene->node);
+		holdclient(c, (int)lround(gx), (int)lround(gy));
+	} else {
+		dropclient(c);
+		wlr_scene_node_set_enabled(&c->scene->node, 0);
+		copy = wlr_scene_tree_create(tree);
+		clonenode(&c->scene->node, copy, gx, gy, s,
+				c->isfloating ? 1 : GHOST_ALPHA, &sgeom);
+	}
 }
 
 /* Scrolls the columns of the workspace under the pointer */
@@ -253,11 +280,15 @@ dragmotion(void)
 static void
 dragstop(void)
 {
+	if (dragged)
+		dropclient(dragged);
 	if (tree)
 		wlr_scene_node_destroy(&tree->node);
 	if (timer)
 		wl_event_source_remove(timer);
 	tree = NULL;
+	hint = NULL;
+	copy = NULL;
 	timer = NULL;
 	pending = dragged = grabc = NULL;
 	cursor_mode = CurNormal;

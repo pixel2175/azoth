@@ -283,9 +283,12 @@ client_send_close(Client *c)
 static inline void
 client_set_border_color(Client *c, const float color[static 4])
 {
-	int i;
-	for (i = 0; i < 4; i++)
-		wlr_scene_rect_set_color(c->border[i], color);
+	wlr_scene_rect_set_color(c->border, color);
+	/* shadow and opacity follow the focus too */
+	c->isactive = color == focuscolor;
+	wlr_scene_shadow_set_color(c->shadow,
+			c->isactive ? shadowcolor : shadowinactive);
+	roundclient(c);
 }
 
 /* Returns the serial of the configure the client has to ack, 0 for X11 */

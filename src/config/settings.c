@@ -29,6 +29,15 @@ float bordercolor[4] = COLOR(0x444444ff);
 float focuscolor[4] = COLOR(0x005577ff);
 float urgentcolor[4] = COLOR(0xff0000ff);
 float fullscreen_bg[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+int cornerradiusopt = 8, cornerfloatingonly = 0;
+int shadows = 1, shadowsoftness = 20;
+float shadowcolor[4] = {0.0f, 0.0f, 0.0f, 0.5f};
+float shadowinactive[4] = {0.0f, 0.0f, 0.0f, 0.3f};
+int shadowspread = 0, shadowx = 0, shadowy = 5;
+int shadowbehind = 0, shadowfloatingonly = 0;
+double activeopacity = 1.0, inactiveopacity = 1.0;
+int blur = 1, blurpasses = 2, blurradius = 5;
+double blurnoise = 0.02, blurbrightness = 0.9, blurcontrast = 0.9, blursaturation = 1.1;
 float hintcolor[4] = COLOR(0x7fc8ff80); /* niri's */
 int inserthint = 1;
 int no_xwayland = 0;
@@ -170,6 +179,26 @@ static const Option options[] = {
 	{"layout", "background-color", COLOR, rootcolor},
 	{"layout", "fullscreen-color", COLOR, fullscreen_bg},
 	{"layout", "center-focused-column", ENUM, &centerfocused, .names = centernames},
+	{"corners", "radius", INT, &cornerradiusopt, 0, 500},
+	{"corners", "only-floating", BOOL, &cornerfloatingonly},
+	{"shadow", "off", NOT, &shadows},
+	{"shadow", "softness", INT, &shadowsoftness, 1, 200},
+	{"shadow", "color", COLOR, shadowcolor},
+	{"shadow", "inactive-color", COLOR, shadowinactive},
+	{"shadow", "spread", INT, &shadowspread, 0, 200},
+	{"shadow", "offset-x", INT, &shadowx, -500, 500},
+	{"shadow", "offset-y", INT, &shadowy, -500, 500},
+	{"shadow", "draw-behind-window", BOOL, &shadowbehind},
+	{"shadow", "only-floating", BOOL, &shadowfloatingonly},
+	{"opacity", "active", DOUBLE, &activeopacity, 0.1, 1},
+	{"opacity", "inactive", DOUBLE, &inactiveopacity, 0.1, 1},
+	{"blur", "off", NOT, &blur},
+	{"blur", "passes", INT, &blurpasses, 1, 10},
+	{"blur", "radius", INT, &blurradius, 1, 100},
+	{"blur", "noise", DOUBLE, &blurnoise, 0, 1},
+	{"blur", "brightness", DOUBLE, &blurbrightness, 0, 2},
+	{"blur", "contrast", DOUBLE, &blurcontrast, 0, 2},
+	{"blur", "saturation", DOUBLE, &blursaturation, 0, 2},
 	{"insert-hint", "off", NOT, &inserthint},
 	{"insert-hint", "color", PLAINCOLOR, hintcolor},
 	{"border", "width", INT, &borderpx, 0, 1000},
@@ -185,7 +214,9 @@ static const Option options[] = {
 /* blocks of options inside other blocks */
 static const char *subsections[][2] = {{"input", "keyboard"}, {"input", "touchpad"},
 	{"input", "tablet"}, {"input", "touch"},
-	{"keyboard", "xkb"}, {"layout", "border"}, {"layout", "insert-hint"}};
+	{"keyboard", "xkb"}, {"layout", "border"}, {"layout", "insert-hint"},
+	{"layout", "corners"}, {"layout", "shadow"}, {"layout", "blur"},
+	{"layout", "opacity"}};
 
 static void setcolumndefault(const Node *n, MonitorRule *r);
 

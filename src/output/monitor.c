@@ -83,6 +83,7 @@ cleanupmon(struct wl_listener *listener, void *data)
 	closemon(m);
 	wlr_scene_node_destroy(&m->ovtree->node);
 	wlr_scene_node_destroy(&m->fullscreen_bg->node);
+	wlr_scene_node_destroy(&m->bgblur->node);
 	free(m->scroll);
 	free(m);
 }
@@ -184,6 +185,10 @@ createmon(struct wl_listener *listener, void *data)
 	m->fullscreen_bg = wlr_scene_rect_create(layers[LyrFS], 0, 0, fullscreen_bg);
 	wlr_scene_node_set_enabled(&m->fullscreen_bg->node, 0);
 
+	/* caches the blur of the wallpaper */
+	m->bgblur = wlr_scene_optimized_blur_create(&scene->tree, 0, 0);
+	wlr_scene_node_place_above(&m->bgblur->node, &layers[LyrBg]->node);
+
 	/* Adds this to the output layout in the order it was configured.
 	 *
 	 * The output layout utility automatically adds a wl_output global to the
@@ -249,6 +254,11 @@ rendermon(struct wl_listener *listener, void *data)
 
 	if (!m->wlr_output->enabled)
 		return;
+	/* wlroots resets the opacity on every commit, so set it again */
+	wl_list_for_each(c, &clients, link)
+		if (c->mon == m && client_surface(c)->mapped && (c->mirror
+				|| c->scene->node.enabled || overviewactive(m)))
+			roundclient(c);
 	animtick(m);
 	/* hidden windows get no frame events from the scene graph */
 	wl_list_for_each(c, &clients, link)
@@ -350,6 +360,8 @@ updatemons(struct wl_listener *listener, void *data)
 
 		wlr_scene_node_set_position(&m->fullscreen_bg->node, m->m.x, m->m.y);
 		wlr_scene_rect_set_size(m->fullscreen_bg, m->m.width, m->m.height);
+		wlr_scene_node_set_position(&m->bgblur->node, m->m.x, m->m.y);
+		wlr_scene_optimized_blur_set_size(m->bgblur, m->m.width, m->m.height);
 
 		if (m->lock_surface) {
 			struct wlr_scene_tree *scene_tree = m->lock_surface->surface->data;

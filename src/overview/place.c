@@ -12,6 +12,119 @@ redraw(Monitor *m)
 	wlr_output_schedule_frame(m->wlr_output);
 }
 
+/* The radii of whole that are left on part, a piece of it: cut corners are square */
+struct fx_corner_radii
+fitcorners(int tl, int tr, int br, int bl, const struct wlr_box *whole,
+		const struct wlr_box *part)
+{
+	int left = part->x == whole->x, top = part->y == whole->y;
+	int right = part->x + part->width == whole->x + whole->width;
+	int bottom = part->y + part->height == whole->y + whole->height;
+
+	return corner_radii_new(top && left ? tl : 0, top && right ? tr : 0,
+			bottom && right ? br : 0, bottom && left ? bl : 0);
+}
+
+int
+cornerradius(Client *c)
+{
+	if (c->isfullscreen || (cornerfloatingonly && !c->isfloating))
+		return 0;
+	return cornerradiusopt;
+}
+
+/* Sets the opacity, and rounds the buffers that reach the corners of the window */
+static void
+roundbuffer(struct wlr_scene_buffer *buffer, int sx, int sy, void *data)
+{
+	Client *c = data;
+	int r = cornerradius(c), bw = (int)c->bw;
+	struct wlr_box in = {bw, bw, c->current.width - 2 * bw,
+		c->current.height - 2 * bw};
+	struct wlr_box part = {sx, sy, buffer->dst_width, buffer->dst_height};
+
+	wlr_scene_buffer_set_corner_radii(buffer,
+			fitcorners(r, r, r, r, &in, &part));
+	wlr_scene_buffer_set_opacity(buffer, c->isfullscreen ? 1.0f
+			: (float)((c->isactive ? activeopacity : inactiveopacity)
+			/* a held tiled window shows where it would land */
+			* (c == dragged && !c->isfloating ? 0.75 : 1)));
+}
+
+void
+roundclient(Client *c)
+{
+	if (!client_is_unmanaged(c) && !wlr_box_empty(&c->current))
+		wlr_scene_node_for_each_buffer(&c->scene_surface->node, roundbuffer, c);
+}
+
+/* Draws the frame of a window: its border, shadow and blur, s times as big.
+ * whole is where the window is and vis the part of it to show. The nodes are
+ * placed relative to ox, oy. Real windows and their copies both come here */
+void
+drawframe(Client *c, struct wlr_scene_rect *border,
+		struct wlr_scene_shadow *shadow, struct wlr_scene_blur *bl,
+		const struct wlr_box *whole, const struct wlr_box *vis,
+		int ox, int oy, double s, float alpha)
+{
+	int t = (int)lround(c->bw * s);
+	int radius = (int)lround(cornerradius(c) * s);
+	int outer = radius ? radius + t : 0;
+	int sigma = MAX((int)lround(shadowsoftness * s), 1);
+	int grow = sigma + (int)lround(shadowspread * s);
+	int dx = (int)lround(shadowx * s), dy = (int)lround(shadowy * s);
+	const float *shade = c->isactive ? shadowcolor : shadowinactive;
+	struct wlr_box in = {whole->x + t, whole->y + t,
+		whole->width - 2 * t, whole->height - 2 * t};
+	struct wlr_box inner;
+	float color[4];
+	int i, visible;
+
+	wlr_scene_node_set_position(&border->node, vis->x - ox, vis->y - oy);
+	wlr_scene_rect_set_size(border, vis->width, vis->height);
+	wlr_scene_rect_set_corner_radii(border,
+			fitcorners(outer, outer, outer, outer, whole, vis));
+	wlr_scene_rect_set_clipped_region(border, (struct clipped_region){
+			.area = {in.x - vis->x, in.y - vis->y, in.width, in.height},
+			.corners = fitcorners(radius, radius, radius, radius, whole, vis)});
+
+	/* a shadow can't be cut, so with more outputs a window that is partly
+	 * shown has none, unless it is being dragged */
+	wlr_scene_node_set_enabled(&shadow->node, shadows && !c->isfullscreen
+			&& (c->isfloating || !shadowfloatingonly)
+			&& (c == dragged || wlr_box_equal(vis, whole)
+			|| (!wlr_box_empty(vis) && wl_list_length(&mons) == 1)));
+	for (i = 0; i < 4; i++)
+		color[i] = shade[i] * alpha; /* premultiplied */
+	wlr_scene_node_set_position(&shadow->node,
+			whole->x - ox + dx - grow, whole->y - oy + dy - grow);
+	wlr_scene_shadow_set_size(shadow, whole->width + 2 * grow,
+			whole->height + 2 * grow);
+	wlr_scene_shadow_set_corner_radius(shadow,
+			outer ? outer + grow - sigma : 0);
+	wlr_scene_shadow_set_blur_sigma(shadow, (float)sigma);
+	wlr_scene_shadow_set_color(shadow, color);
+	/* an empty area cuts nothing out */
+	wlr_scene_shadow_set_clipped_region(shadow, (struct clipped_region){
+			.area = {grow - dx, grow - dy,
+				shadowbehind ? 0 : whole->width,
+				shadowbehind ? 0 : whole->height},
+			.corners = corner_radii_all(outer)});
+
+	visible = wlr_box_intersection(&inner, &in, vis);
+	wlr_scene_node_set_enabled(&bl->node, blur && !c->isfullscreen && visible);
+	if (!visible)
+		return;
+	wlr_scene_node_set_position(&bl->node, inner.x - ox, inner.y - oy);
+	wlr_scene_blur_set_size(bl, inner.width, inner.height);
+	wlr_scene_blur_set_corner_radii(bl,
+			fitcorners(radius, radius, radius, radius, &in, &inner));
+	wlr_scene_blur_set_alpha(bl, alpha);
+	/* tiled windows use the cached blur, which is much cheaper */
+	wlr_scene_blur_set_should_only_blur_bottom_layer(bl,
+			!c->isfloating && c != dragged);
+}
+
 /* The visible part of a window at x, y. bounds is NULL to show all of it */
 static void
 cutclient(Client *c, int x, int y, const struct wlr_box *bounds)
@@ -20,27 +133,14 @@ cutclient(Client *c, int x, int y, const struct wlr_box *bounds)
 	struct wlr_box vis = whole, inner, in = {
 		x + (int)c->bw, y + (int)c->bw,
 		c->current.width - 2 * (int)c->bw, c->current.height - 2 * (int)c->bw};
-	int i, bw = (int)c->bw;
-	int sides[4][4] = {
-		{x, y, whole.width, bw},
-		{x, y + whole.height - bw, whole.width, bw},
-		{x, y + bw, bw, whole.height - 2 * bw},
-		{x + whole.width - bw, y + bw, bw, whole.height - 2 * bw},
-	};
+	int bw = (int)c->bw;
 
 	if (bounds && !wlr_box_intersection(&vis, &whole, bounds))
-		vis = (struct wlr_box){0};
+		vis = (struct wlr_box){x, y, 0, 0};
 
 	wlr_scene_node_set_position(&c->scene->node, x, y);
 	wlr_scene_node_set_position(&c->scene_surface->node, bw, bw);
-	for (i = 0; i < 4; i++) {
-		struct wlr_box side = {sides[i][0], sides[i][1], sides[i][2], sides[i][3]}, part;
-
-		if (!wlr_box_intersection(&part, &side, &vis))
-			part = (struct wlr_box){side.x, side.y, 0, 0};
-		wlr_scene_node_set_position(&c->border[i]->node, part.x - x, part.y - y);
-		wlr_scene_rect_set_size(c->border[i], part.width, part.height);
-	}
+	drawframe(c, c->border, c->shadow, c->blur, &whole, &vis, x, y, 1, 1);
 
 	client_get_clip(c, &clip);
 	wlr_scene_subsurface_tree_set_clip(&c->image_capture_tree->node, &clip);
@@ -57,6 +157,7 @@ cutclient(Client *c, int x, int y, const struct wlr_box *bounds)
 	clip.width = inner.width;
 	clip.height = inner.height;
 	wlr_scene_subsurface_tree_set_clip(&c->scene_surface->node, &clip);
+	roundclient(c);
 }
 
 /* Where a window is on the normal screen right now, animations included.
@@ -96,6 +197,14 @@ mirrored(Client *c)
 	return c->openstart || animresizing(c);
 }
 
+/* Shows all of a window at x, y */
+void
+holdclient(Client *c, int x, int y)
+{
+	wlr_scene_node_set_enabled(&c->scene->node, 1);
+	cutclient(c, x, y, NULL);
+}
+
 /* Puts a window where it is shown now, animations included */
 void
 placeclient(Client *c)
@@ -106,6 +215,12 @@ placeclient(Client *c)
 
 	if (!m || client_is_unmanaged(c) || !c->scene || wlr_box_empty(&c->current))
 		return;
+
+	/* held by the pointer: it stays where the drag has it */
+	if (c == dragged && c->scene->node.parent == layers[LyrOverlay]) {
+		holdclient(c, c->scene->node.x, c->scene->node.y);
+		return;
+	}
 
 	/* copies are made from the whole window */
 	if (c == dragged || overviewactive(m) || mirrored(c)) {

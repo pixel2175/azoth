@@ -60,10 +60,12 @@ applygeom(Client *c)
 		overfs |= c->isfloating && t->isfullscreen && !t->isfloating
 				&& t->mon == c->mon && t->ws == c->ws;
 
-	wlr_scene_node_reparent(&c->scene->node, layers[c->isfullscreen
+	if (c != dragged || c->scene->node.parent != layers[LyrOverlay])
+		wlr_scene_node_reparent(&c->scene->node, layers[c->isfullscreen
 			|| (p && p->isfullscreen) || overfs ? LyrFS
 			: c->isfloating ? LyrFloat
 			: LyrTile]);
+
 
 	box = c->geom;
 	/* a floating border goes around what is drawn, so that it never gets

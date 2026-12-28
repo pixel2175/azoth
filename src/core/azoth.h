@@ -54,7 +54,9 @@
 #include <wlr/types/wlr_primary_selection.h>
 #include <wlr/types/wlr_primary_selection_v1.h>
 #include <wlr/types/wlr_relative_pointer_v1.h>
-#include <wlr/types/wlr_scene.h>
+#include <scenefx/render/fx_renderer/fx_renderer.h>
+#include <scenefx/types/fx/clipped_region.h>
+#include <scenefx/types/wlr_scene.h>
 #include <wlr/types/wlr_screencopy_v1.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_server_decoration.h>
@@ -129,7 +131,9 @@ typedef struct {
 
 	Monitor *mon;
 	struct wlr_scene_tree *scene;
-	struct wlr_scene_rect *border[4]; /* top, bottom, left, right */
+	struct wlr_scene_rect *border; /* with a hole for the content */
+	struct wlr_scene_shadow *shadow;
+	struct wlr_scene_blur *blur;
 	struct wlr_scene_tree *scene_surface;
 	struct wl_list link;
 	struct wl_list flink;
@@ -172,6 +176,7 @@ typedef struct {
 	float prevcolwidth;
 	int iscolmaximized;
 	int isfloating, isurgent, isfullscreen;
+	int isactive; /* has the focused look */
 	struct wlr_box floatbox; /* last floating geometry, relative to the output */
 	Spring offx, offy;   /* distance from where the window belongs */
 	Spring offw, offh;   /* difference from the size it is going to */
@@ -215,6 +220,7 @@ struct Monitor {
 	struct wlr_output *wlr_output;
 	struct wlr_scene_output *scene_output;
 	struct wlr_scene_rect *fullscreen_bg; /* See createmon() for info */
+	struct wlr_scene_optimized_blur *bgblur; /* cached, for tiled windows */
 	struct wl_listener frame;
 	struct wl_listener destroy;
 	struct wl_listener request_state;
@@ -334,4 +340,10 @@ void xwaylandready(struct wl_listener *listener, void *data);
 #include "overview/overview.h"
 #include "anim/anim.h"
 
+
+/* effects */
+struct fx_corner_radii fitcorners(int radius_tl, int radius_tr, int radius_br,
+		int radius_bl, const struct wlr_box *whole, const struct wlr_box *part);
+void roundclient(Client *c);
+void applyblur(void);
 #endif

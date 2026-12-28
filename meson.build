@@ -1,6 +1,6 @@
 project('azoth', 'c',
   version: '0.1',
-  meson_version: '>=0.63',
+  meson_version: '>=1.3',
   default_options: ['warning_level=0', 'buildtype=debug', 'sysconfdir=/etc'])
 
 cc = meson.get_compiler('c')
@@ -17,6 +17,8 @@ add_project_arguments(
   language: 'c')
 
 deps = [
+  dependency('scenefx-0.5', include_type: 'system',
+    default_options: ['examples=false']),
   dependency('wlroots-0.20'),
   dependency('wayland-server'),
   dependency('xkbcommon'),

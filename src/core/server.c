@@ -185,6 +185,14 @@ quit(const Arg *arg)
 }
 
 void
+applyblur(void)
+{
+	wlr_scene_set_blur_data(scene, blur ? blurpasses : 0, blurradius,
+			(float)blurnoise, (float)blurbrightness, (float)blurcontrast,
+			(float)blursaturation);
+}
+
+void
 recreaterenderer(void *data)
 {
 	struct wlr_renderer *old_drw = drw;
@@ -193,7 +201,7 @@ recreaterenderer(void *data)
 
 	recreate_renderer_idle = NULL;
 
-	if (!(drw = wlr_renderer_autocreate(backend)))
+	if (!(drw = fx_renderer_create(backend)))
 		die("couldn't recreate renderer");
 
 	if (!(alloc = wlr_allocator_autocreate(backend, drw)))
@@ -206,6 +214,7 @@ recreaterenderer(void *data)
 
 	wl_list_for_each(m, &mons, link) {
 		wlr_output_init_render(m->wlr_output, alloc, drw);
+		wlr_scene_optimized_blur_mark_dirty(m->bgblur);
 		/* The frame that found the reset wasn't committed, so there is no next one */
 		wlr_output_update_needs_frame(m->wlr_output);
 	}
@@ -290,6 +299,7 @@ setup(void)
 
 	/* Initialize the scene graph used to lay out windows */
 	scene = wlr_scene_create();
+	applyblur();
 	for (i = 0; i < NUM_LAYERS; i++)
 		layers[i] = wlr_scene_tree_create(&scene->tree);
 	/* seen where the workspace background is transparent */
@@ -303,7 +313,7 @@ setup(void)
 	 * can also specify a renderer using the WLR_RENDERER env var.
 	 * The renderer is responsible for defining the various pixel formats it
 	 * supports for shared memory, this configures that for clients. */
-	if (!(drw = wlr_renderer_autocreate(backend)))
+	if (!(drw = fx_renderer_create(backend)))
 		die("couldn't create renderer");
 	wl_signal_add(&drw->events.lost, &gpu_reset);
 

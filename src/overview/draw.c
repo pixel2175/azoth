@@ -5,6 +5,19 @@
 
 #define WSGAP 0.1 /* space between workspaces, in output heights */
 
+/* set while the content of a window is copied */
+static const struct wlr_box *roundbox;
+static int roundradius;
+
+static struct fx_corner_radii
+scalecorners(struct fx_corner_radii r, double s, const struct wlr_box *whole,
+		const struct wlr_box *part)
+{
+	return fitcorners((int)lround(r.top_left * s), (int)lround(r.top_right * s),
+			(int)lround(r.bottom_right * s), (int)lround(r.bottom_left * s),
+			whole, part);
+}
+
 /* Draws a scaled copy of a scene graph node at x, y (layout coordinates of the
  * node's parent origin after scaling), cut to clip. The node itself may be
  * disabled, its disabled children are left out */
@@ -14,6 +27,8 @@ clonechild(struct wlr_scene_node *node, struct wlr_scene_tree *dst,
 		float alpha, const struct wlr_box *clip)
 {
 	struct wlr_scene_node *child;
+	struct wlr_scene_shadow *sh = NULL;
+	struct wlr_scene_blur *bl = NULL;
 	struct wlr_scene_rect *rect;
 	struct wlr_scene_buffer *src, *buffer;
 	struct wlr_scene_surface *ss;
@@ -37,7 +52,21 @@ clonechild(struct wlr_scene_node *node, struct wlr_scene_tree *dst,
 		h = rect->height;
 		src = NULL;
 		wb = NULL;
-	} else {
+	} else if (node->type == WLR_SCENE_NODE_SHADOW) {
+		sh = wlr_scene_shadow_from_node(node);
+		w = sh->width;
+		h = sh->height;
+		src = NULL;
+		wb = NULL;
+		rect = NULL;
+	} else if (node->type == WLR_SCENE_NODE_BLUR) {
+		bl = wlr_scene_blur_from_node(node);
+		w = bl->width;
+		h = bl->height;
+		src = NULL;
+		wb = NULL;
+		rect = NULL;
+	} else if (node->type == WLR_SCENE_NODE_BUFFER) {
 		src = wlr_scene_buffer_from_node(node);
 		wb = src->buffer;
 		if ((ss = wlr_scene_surface_try_from_buffer(src)) && ss->surface->buffer)
@@ -51,6 +80,8 @@ clonechild(struct wlr_scene_node *node, struct wlr_scene_tree *dst,
 			h = wb->height;
 		}
 		rect = NULL;
+	} else {
+		return;
 	}
 
 	/* round the edges, not the sizes, so that neighbors stay joined */
@@ -61,11 +92,55 @@ clonechild(struct wlr_scene_node *node, struct wlr_scene_tree *dst,
 	if (wlr_box_empty(&box) || !wlr_box_intersection(&part, &box, clip))
 		return;
 
+	if (sh) {
+		struct wlr_box hole = sh->clipped_region.area;
+		struct wlr_scene_shadow *copy;
+
+		for (i = 0; i < 4; i++)
+			color[i] = sh->color[i] * alpha; /* premultiplied */
+		copy = wlr_scene_shadow_create(dst, box.width, box.height,
+				(int)lround(sh->corner_radius * sx),
+				(float)(sh->blur_sigma * sx), color);
+		wlr_scene_node_set_position(&copy->node, box.x, box.y);
+		wlr_scene_shadow_set_clipped_region(copy, (struct clipped_region){
+				.area = {(int)lround(hole.x * sx), (int)lround(hole.y * sy),
+					(int)lround(hole.width * sx),
+					(int)lround(hole.height * sy)},
+				.corners = corner_radii_all((int)lround(
+						sh->clipped_region.corners.top_left * sx))});
+		return;
+	}
+	if (bl) {
+		struct wlr_scene_blur *copy = wlr_scene_blur_create(dst,
+				part.width, part.height);
+
+		wlr_scene_node_set_position(&copy->node, part.x, part.y);
+		wlr_scene_blur_set_corner_radii(copy,
+				scalecorners(bl->corners, sx, &box, &part));
+		wlr_scene_blur_set_alpha(copy, bl->alpha * alpha);
+		wlr_scene_blur_set_should_only_blur_bottom_layer(copy,
+				bl->should_only_blur_bottom_layer);
+		return;
+	}
+
 	if (rect) {
+		struct wlr_scene_rect *copy;
+		struct wlr_box hole = rect->clipped_region.area;
+
 		for (i = 0; i < 4; i++)
 			color[i] = rect->color[i] * alpha; /* premultiplied */
-		rect = wlr_scene_rect_create(dst, part.width, part.height, color);
-		wlr_scene_node_set_position(&rect->node, part.x, part.y);
+		copy = wlr_scene_rect_create(dst, part.width, part.height, color);
+		wlr_scene_node_set_position(&copy->node, part.x, part.y);
+		wlr_scene_rect_set_corner_radii(copy,
+				scalecorners(rect->corners, sx, &box, &part));
+		if (!wlr_box_empty(&hole))
+			wlr_scene_rect_set_clipped_region(copy, (struct clipped_region){
+					.area = {(int)lround(x + (nx + hole.x) * sx) - part.x,
+						(int)lround(y + (ny + hole.y) * sy) - part.y,
+						(int)lround(hole.width * sx),
+						(int)lround(hole.height * sy)},
+					.corners = scalecorners(rect->clipped_region.corners,
+							sx, &box, &part)});
 		return;
 	}
 
@@ -92,6 +167,10 @@ clonechild(struct wlr_scene_node *node, struct wlr_scene_tree *dst,
 	wlr_scene_buffer_set_transform(buffer, src->transform);
 	wlr_scene_buffer_set_opacity(buffer, src->opacity * alpha);
 	wlr_scene_node_set_position(&buffer->node, part.x, part.y);
+	wlr_scene_buffer_set_corner_radii(buffer, roundbox
+			? fitcorners(roundradius, roundradius, roundradius, roundradius,
+					roundbox, &part)
+			: scalecorners(src->corners, sx, &box, &part));
 }
 
 void
@@ -110,33 +189,36 @@ drawwindow(Client *c, struct wlr_scene_tree *tree, double x, double y,
 	int iw = c->current.width - 2 * (int)c->bw;
 	int ih = c->current.height - 2 * (int)c->bw;
 	double bw = c->bw * s;
-	struct wlr_box part, sides[4];
-	struct wlr_scene_rect *rect;
+	struct wlr_box whole, vis, in;
+	struct wlr_scene_rect *border;
+	struct wlr_scene_shadow *shadow;
+	struct wlr_scene_blur *bl;
 	float color[4];
-	int i, j, x1, y1, x2, y2, t;
+	int i, t = (int)lround(bw);
 
 	if (iw <= 0 || ih <= 0)
 		return;
+	whole.x = (int)lround(x);
+	whole.y = (int)lround(y);
+	whole.width = (int)lround(x + w) - whole.x;
+	whole.height = (int)lround(y + h) - whole.y;
+	if (!wlr_box_intersection(&vis, &whole, clip))
+		return;
+	for (i = 0; i < 4; i++)
+		color[i] = c->border->color[i] * alpha; /* premultiplied */
+
+	/* from the bottom, as in a real window: blur, shadow, content, border */
+	bl = wlr_scene_blur_create(tree, 0, 0);
+	shadow = wlr_scene_shadow_create(tree, 0, 0, 0, 1, color);
+	in = (struct wlr_box){whole.x + t, whole.y + t,
+		whole.width - 2 * t, whole.height - 2 * t};
+	roundbox = &in;
+	roundradius = (int)lround(cornerradius(c) * s);
 	clonechild(content, tree, x + bw, y + bw, 0, 0,
 			MAX(w - 2 * bw, 0) / iw, MAX(h - 2 * bw, 0) / ih, alpha, clip);
-
-	x1 = (int)lround(x);
-	y1 = (int)lround(y);
-	x2 = (int)lround(x + w);
-	y2 = (int)lround(y + h);
-	t = (int)lround(bw);
-	sides[0] = (struct wlr_box){x1, y1, x2 - x1, t};
-	sides[1] = (struct wlr_box){x1, y2 - t, x2 - x1, t};
-	sides[2] = (struct wlr_box){x1, y1 + t, t, y2 - y1 - 2 * t};
-	sides[3] = (struct wlr_box){x2 - t, y1 + t, t, y2 - y1 - 2 * t};
-	for (i = 0; i < 4; i++) {
-		if (!wlr_box_intersection(&part, &sides[i], clip))
-			continue;
-		for (j = 0; j < 4; j++)
-			color[j] = c->border[i]->color[j] * alpha; /* premultiplied */
-		rect = wlr_scene_rect_create(tree, part.width, part.height, color);
-		wlr_scene_node_set_position(&rect->node, part.x, part.y);
-	}
+	roundbox = NULL;
+	border = wlr_scene_rect_create(tree, 0, 0, color);
+	drawframe(c, border, shadow, bl, &whole, &vis, 0, 0, s, alpha);
 }
 
 /* The transform from a point on workspace ws to the screen */

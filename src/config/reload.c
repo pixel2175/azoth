@@ -209,9 +209,11 @@ reload(void *data)
 
 		wlr_scene_rect_set_color(root_bg, rootcolor);
 		wlr_scene_rect_set_color(backdrop_bg, overview_backdrop);
+		applyblur();
 		i = 0;
 		wl_list_for_each(m, &mons, link) {
 			wlr_scene_rect_set_color(m->fullscreen_bg, fullscreen_bg);
+			wlr_scene_optimized_blur_mark_dirty(m->bgblur);
 			applyoutput(m, &oldrules[i++], monrulefor(m->wlr_output->name));
 			applylayers(m);
 		}

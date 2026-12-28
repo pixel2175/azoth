@@ -14,7 +14,9 @@ snapshot(struct wlr_scene_node *node, struct wlr_scene_tree *parent, void *data)
 	 * the buffers so that they can be shown after the client changes them */
 	struct wlr_scene_node *child, *copy;
 	struct wlr_scene_tree *tree;
-	struct wlr_scene_rect *rect;
+	struct wlr_scene_rect *srect, *rect;
+	struct wlr_scene_shadow *sshadow, *shadow;
+	struct wlr_scene_blur *sblur, *bl;
 	struct wlr_scene_buffer *src, *buffer;
 
 	if (!node->enabled)
@@ -28,8 +30,27 @@ snapshot(struct wlr_scene_node *node, struct wlr_scene_tree *parent, void *data)
 		copy = &tree->node;
 		break;
 	case WLR_SCENE_NODE_RECT:
-		rect = wlr_scene_rect_from_node(node);
-		copy = &wlr_scene_rect_create(parent, rect->width, rect->height, rect->color)->node;
+		srect = wlr_scene_rect_from_node(node);
+		rect = wlr_scene_rect_create(parent, srect->width, srect->height, srect->color);
+		wlr_scene_rect_set_corner_radii(rect, srect->corners);
+		wlr_scene_rect_set_clipped_region(rect, srect->clipped_region);
+		copy = &rect->node;
+		break;
+	case WLR_SCENE_NODE_SHADOW:
+		sshadow = wlr_scene_shadow_from_node(node);
+		shadow = wlr_scene_shadow_create(parent, sshadow->width, sshadow->height,
+				sshadow->corner_radius, sshadow->blur_sigma, sshadow->color);
+		wlr_scene_shadow_set_clipped_region(shadow, sshadow->clipped_region);
+		copy = &shadow->node;
+		break;
+	case WLR_SCENE_NODE_BLUR:
+		sblur = wlr_scene_blur_from_node(node);
+		bl = wlr_scene_blur_create(parent, sblur->width, sblur->height);
+		wlr_scene_blur_set_corner_radii(bl, sblur->corners);
+		wlr_scene_blur_set_should_only_blur_bottom_layer(bl,
+				sblur->should_only_blur_bottom_layer);
+		wlr_scene_blur_set_alpha(bl, sblur->alpha);
+		copy = &bl->node;
 		break;
 	case WLR_SCENE_NODE_BUFFER:
 		src = wlr_scene_buffer_from_node(node);
@@ -44,6 +65,7 @@ snapshot(struct wlr_scene_node *node, struct wlr_scene_tree *parent, void *data)
 		wlr_scene_buffer_set_color_range(buffer, src->color_range);
 		wlr_scene_buffer_set_source_box(buffer, &src->src_box);
 		wlr_scene_buffer_set_transform(buffer, src->transform);
+		wlr_scene_buffer_set_corner_radii(buffer, src->corners);
 		wlr_scene_buffer_set_buffer(buffer, src->buffer);
 		copy = &buffer->node;
 		break;

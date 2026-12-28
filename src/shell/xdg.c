@@ -70,6 +70,8 @@ commitnotify(struct wl_listener *listener, void *data)
 	/* a floating window waiting for an ack keeps showing what it had */
 	if (!c->resize_serial || !c->isfloating || c->isfullscreen)
 		resize(c, c->geom, (c->isfloating && !c->isfullscreen));
+	/* subsurfaces may have been added or resized */
+	roundclient(c);
 	redraw(c->mon);
 }
 
@@ -214,7 +216,6 @@ mapnotify(struct wl_listener *listener, void *data)
 	Client *p = NULL;
 	Client *w, *c = wl_container_of(listener, c, map);
 	Monitor *m;
-	int i;
 	FocusState before = focusstate();
 
 	struct wlr_ext_foreign_toplevel_handle_v1_state foreign_toplevel_state = {
@@ -243,11 +244,14 @@ mapnotify(struct wl_listener *listener, void *data)
 		goto unset_fullscreen;
 	}
 
-	for (i = 0; i < 4; i++) {
-		c->border[i] = wlr_scene_rect_create(c->scene, 0, 0,
-				c->isurgent ? urgentcolor : bordercolor);
-		c->border[i]->node.data = c;
-	}
+	c->border = wlr_scene_rect_create(c->scene, 0, 0,
+			c->isurgent ? urgentcolor : bordercolor);
+	c->border->node.data = c;
+	/* sized by placeclient(). From the bottom: blur, shadow, content, border */
+	c->shadow = wlr_scene_shadow_create(c->scene, 0, 0, 0, 1, shadowcolor);
+	wlr_scene_node_lower_to_bottom(&c->shadow->node);
+	c->blur = wlr_scene_blur_create(c->scene, 0, 0);
+	wlr_scene_node_lower_to_bottom(&c->blur->node);
 
 	/* Initialize client geometry with room for border */
 	c->geom.width += 2 * c->bw;
