@@ -31,11 +31,6 @@ static struct wl_listener cursor_tablet_axis = {.notify = tabletaxis};
 static struct wl_listener cursor_tablet_button = {.notify = tabletbutton};
 static struct wl_listener cursor_tablet_proximity = {.notify = tabletproximity};
 static struct wl_listener cursor_tablet_tip = {.notify = tablettip};
-static struct wl_listener cursor_touch_cancel = {.notify = touchcancel};
-static struct wl_listener cursor_touch_down = {.notify = touchdown};
-static struct wl_listener cursor_touch_frame = {.notify = touchframe};
-static struct wl_listener cursor_touch_motion = {.notify = touchmotion};
-static struct wl_listener cursor_touch_up = {.notify = touchup};
 static struct wl_listener cursor_motion = {.notify = motionrelative};
 static struct wl_listener cursor_motion_absolute = {.notify = motionabsolute};
 static struct wl_listener gpu_reset = {.notify = gpureset};
@@ -67,8 +62,7 @@ static struct wl_listener xwayland_ready = {.notify = xwaylandready};
 static struct wl_listener *listeners[] = {
 	&backend_destroy, &cursor_axis, &cursor_button, &cursor_frame,
 	&cursor_tablet_axis, &cursor_tablet_button, &cursor_tablet_proximity,
-	&cursor_tablet_tip, &cursor_touch_cancel, &cursor_touch_down,
-	&cursor_touch_frame, &cursor_touch_motion, &cursor_touch_up,
+	&cursor_tablet_tip,
 	&cursor_motion, &cursor_motion_absolute, &gpu_reset, &layout_change,
 	&new_idle_inhibitor, &new_input_device, &new_virtual_keyboard,
 	&new_virtual_pointer, &new_pointer_constraint, &new_output,
@@ -466,11 +460,6 @@ setup(void)
 	wl_signal_add(&cursor->events.tablet_tool_button, &cursor_tablet_button);
 	wl_signal_add(&cursor->events.tablet_tool_proximity, &cursor_tablet_proximity);
 	wl_signal_add(&cursor->events.tablet_tool_tip, &cursor_tablet_tip);
-	wl_signal_add(&cursor->events.touch_cancel, &cursor_touch_cancel);
-	wl_signal_add(&cursor->events.touch_down, &cursor_touch_down);
-	wl_signal_add(&cursor->events.touch_frame, &cursor_touch_frame);
-	wl_signal_add(&cursor->events.touch_motion, &cursor_touch_motion);
-	wl_signal_add(&cursor->events.touch_up, &cursor_touch_up);
 
 	cursor_shape_mgr = wlr_cursor_shape_manager_v1_create(dpy, 1);
 	wl_signal_add(&cursor_shape_mgr->events.request_set_shape, &request_set_cursor_shape);
@@ -478,7 +467,7 @@ setup(void)
 	/*
 	 * Configures a seat, which is a single "seat" at which a user sits and
 	 * operates the computer. This conceptually includes up to one keyboard,
-	 * pointer, touch, and drawing tablet device. We also rig up a listener to
+	 * pointer and drawing tablet device. We also rig up a listener to
 	 * let us know when new input devices are available on the backend.
 	 */
 	wl_signal_add(&backend->events.new_input, &new_input_device);

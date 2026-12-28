@@ -15,11 +15,10 @@ int sloppyfocus = 1;
 int warpmouse = 0;
 const char *xcursor_theme;
 int xcursor_size = 24;
-int tablet_off, touch_off, tablet_towindow;
+int tablet_off, tablet_towindow;
 const char *tablet_output;
 double tablet_area[4] = {0, 0, 1, 1};
 double tablet_region[4] = {0, 0, 1, 1};
-double touch_region[4] = {0, 0, 1, 1};
 int centerfocused = 0;
 int bypass_surface_visibility = 0;
 unsigned int borderpx = 1;
@@ -174,8 +173,6 @@ static const Option options[] = {
 	{"tablet", "map-to-focused-window", BOOL, &tablet_towindow},
 	{"tablet", "active-area", REGION, tablet_area},
 	{"tablet", "screen-region", REGION, tablet_region},
-	{"touch", "off", BOOL, &touch_off},
-	{"touch", "screen-region", REGION, touch_region},
 	{"layout", "snap", INT, &snap, 0, 10000},
 	{"layout", "gaps", INT, &gaps, 0, 500},
 	{"layout", "background-color", COLOR, rootcolor},
@@ -215,7 +212,7 @@ static const Option options[] = {
 
 /* blocks of options inside other blocks */
 static const char *subsections[][2] = {{"input", "keyboard"}, {"input", "touchpad"},
-	{"input", "tablet"}, {"input", "touch"},
+	{"input", "tablet"},
 	{"keyboard", "xkb"}, {"layout", "border"}, {"layout", "insert-hint"},
 	{"layout", "corners"}, {"layout", "shadow"}, {"layout", "blur"},
 	{"layout", "opacity"}};

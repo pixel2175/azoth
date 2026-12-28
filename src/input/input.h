@@ -27,24 +27,18 @@ KeyboardGroup *createkeyboardgroup(void);
 void createpointer(struct wlr_pointer *pointer);
 void createtablet(struct wlr_input_device *device);
 void createtabletpad(struct wlr_input_device *device);
-void createtouch(struct wlr_touch *touch);
 /* maps a device to a region of an output, or of a box on it */
 void mapinput(struct wlr_input_device *device, Monitor *m,
 		const struct wlr_box *within, const double region[4]);
 /* the output of that name, or NULL */
 Monitor *namedmon(const char *name);
-/* for what takes no touch or tablet input */
+/* for what takes no tablet input */
 void emulatemotion(uint32_t time, double lx, double ly);
 void emulatebutton(uint32_t time, uint32_t button, int down);
 void tabletaxis(struct wl_listener *listener, void *data);
 void tabletbutton(struct wl_listener *listener, void *data);
 void tabletproximity(struct wl_listener *listener, void *data);
 void tablettip(struct wl_listener *listener, void *data);
-void touchcancel(struct wl_listener *listener, void *data);
-void touchdown(struct wl_listener *listener, void *data);
-void touchframe(struct wl_listener *listener, void *data);
-void touchmotion(struct wl_listener *listener, void *data);
-void touchup(struct wl_listener *listener, void *data);
 /* theme and size of the cursor, from the config */
 void applycursor(void);
 void createpointerconstraint(struct wl_listener *listener, void *data);

@@ -47,11 +47,11 @@ extern int warpmouse;
 extern const char *xcursor_theme; /* NULL: $XCURSOR_THEME */
 extern int xcursor_size;
 /* regions are x, y, width, height as fractions, from 0 to 1 */
-extern int tablet_off, touch_off;
+extern int tablet_off;
 extern const char *tablet_output;                /* NULL: the selected one */
 extern int tablet_towindow;                      /* map to the focused window */
 extern double tablet_area[4];                    /* the part of the tablet used */
-extern double tablet_region[4], touch_region[4]; /* where it lands on screen */
+extern double tablet_region[4]; /* where it lands on screen */
 extern int centerfocused; /* always center the focused column */
 extern int bypass_surface_visibility;
 extern unsigned int borderpx;

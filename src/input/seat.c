@@ -68,9 +68,6 @@ inputdevice(struct wl_listener *listener, void *data)
 	case WLR_INPUT_DEVICE_POINTER:
 		createpointer(wlr_pointer_from_input_device(device));
 		break;
-	case WLR_INPUT_DEVICE_TOUCH:
-		createtouch(wlr_touch_from_input_device(device));
-		break;
 	case WLR_INPUT_DEVICE_TABLET:
 		createtablet(device);
 		break;
@@ -86,9 +83,6 @@ inputdevice(struct wl_listener *listener, void *data)
 	 * there are no pointer devices, so we always include that capability. */
 	/* TODO do we actually require a cursor? */
 	caps = WL_SEAT_CAPABILITY_POINTER;
-	if (device->type == WLR_INPUT_DEVICE_TOUCH
-			|| seat->capabilities & WL_SEAT_CAPABILITY_TOUCH)
-		caps |= WL_SEAT_CAPABILITY_TOUCH;
 	if (!wl_list_empty(&kb_group->wlr_group->devices))
 		caps |= WL_SEAT_CAPABILITY_KEYBOARD;
 	wlr_seat_set_capabilities(seat, caps);

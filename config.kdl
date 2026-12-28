@@ -123,17 +123,6 @@ input {
         screen-region x=0.0 y=0.0 width=1.0 height=1.0
     }
 
-    touch {
-        // Disable touchscreen input.
-        off
-
-        // Map touch input to a specific output.
-        // map-to-output "eDP-1"
-
-        // Portion of the output used by touch input.
-        screen-region x=0.0 y=0.0 width=1.0 height=1.0
-    }
-
     // Focus the window under the pointer when the pointer enters it.
     focus-follows-mouse
 
