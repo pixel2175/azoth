@@ -3,6 +3,10 @@
 #include "window/client.h"
 
 static int overviewbutton(uint32_t button);
+static Client *samegrab(void);
+static void remembergrab(void);
+static void pointeronws(Client *c, double *x, double *y);
+static void resizemotion(void);
 static void runaxis(const Bind *a, const struct wlr_pointer_axis_event *event);
 static void pointerfocus(Client *c, LayerSurface *l, struct wlr_surface *surface, double sx, double sy, uint32_t time);
 
@@ -27,6 +31,8 @@ axisnotify(struct wl_listener *listener, void *data)
 		return;
 	}
 
+	/* scrolling may bring another window to the pointer */
+	forgetgrab();
 	inoverview = !locked && overview && !overviewonbar();
 	if (event->delta) {
 		if (event->orientation == WL_POINTER_AXIS_VERTICAL_SCROLL)
@@ -131,9 +137,10 @@ overviewbutton(uint32_t button)
 	Client *c;
 
 	/* moving is what the overview does on its own */
-	if (!found || found->func == moveresize)
+	if (!found || (found->func == moveresize && found->arg.ui == CurMove))
 		return 0;
-	if ((c = overviewhit())) {
+	/* resizing leaves the view still, so the window stays under the pointer */
+	if (found->func != moveresize && (c = overviewhit())) {
 		Arg ws = {.i = c->ws + 1};
 
 		selmon = c->mon;
@@ -160,8 +167,16 @@ buttonpress(struct wl_listener *listener, void *data)
 	switch (event->state) {
 	case WL_POINTER_BUTTON_STATE_PRESSED:
 		if (!locked && cursor_mode == CurMove) {
-			if (event->button == BTN_RIGHT && dragbutton != BTN_RIGHT)
+			if (!dragbutton) /* started by a key: this button ends it */
+				dragbutton = event->button;
+			else if (event->button == BTN_RIGHT && dragbutton != BTN_RIGHT)
 				dragtogglefloating();
+			return;
+		}
+		/* other buttons must not disturb a resize */
+		if (!locked && cursor_mode == CurResize) {
+			if (!dragbutton)
+				dragbutton = event->button;
 			return;
 		}
 		dragbutton = event->button;
@@ -170,9 +185,12 @@ buttonpress(struct wl_listener *listener, void *data)
 		if (locked)
 			break;
 		if (overview && !overviewonbar()) {
-			cursor_mode = CurNormal;
-			if (overviewbutton(event->button))
+			if (overviewbutton(event->button)) {
+				if (cursor_mode == CurPressed)
+					cursor_mode = CurNormal;
 				return;
+			}
+			cursor_mode = CurNormal;
 			/* a window is clicked or dragged, told apart on release */
 			if (event->button == BTN_LEFT) {
 				if ((c = overviewhit()))
@@ -207,11 +225,15 @@ buttonpress(struct wl_listener *listener, void *data)
 			if (event->button != dragbutton)
 				return;
 			wlr_seat_pointer_notify_button(seat, event->time_msec, event->button, event->state);
+			remembergrab();
 			dragrelease();
 			return;
 		}
-		/* If you released any buttons, we exit interactive resize mode. */
+		/* Only the button that started the resize ends it */
 		if (!locked && cursor_mode == CurResize) {
+			if (event->button != dragbutton)
+				return;
+			remembergrab();
 			cursor_mode = CurNormal;
 			wlr_seat_pointer_notify_button(seat, event->time_msec, event->button, event->state);
 			/* Update the cursor */
@@ -219,7 +241,7 @@ buttonpress(struct wl_listener *listener, void *data)
 			motionnotify(0, NULL, 0, 0, 0, 0);
 			/* Drop the window off on its new monitor */
 			selmon = xytomon(cursor->x, cursor->y);
-			setmon(grabc, selmon, 0);
+			setmon(grabc, selmon, -1);
 			grabc = NULL;
 			return;
 		}
@@ -261,6 +283,72 @@ motionabsolute(struct wl_listener *listener, void *data)
 	dx = lx - cursor->x;
 	dy = ly - cursor->y;
 	motionnotify(event->time_msec, &event->pointer->base, dx, dy, dx, dy);
+}
+
+/* the window moved or resized last, and where the pointer let go of it */
+static Client *lastgrab;
+static double lastx, lasty;
+
+static void
+remembergrab(void)
+{
+	lastgrab = grabc;
+	lastx = cursor->x;
+	lasty = cursor->y;
+}
+
+void
+forgetgrab(void)
+{
+	lastgrab = NULL;
+}
+
+/* That window, while the pointer is still where it let go: it may not be under
+ * the pointer any more, but is what a repeated move or resize is meant for */
+static Client *
+samegrab(void)
+{
+	Client *c;
+
+	if (!lastgrab || hypot(cursor->x - lastx, cursor->y - lasty) >= 8)
+		return NULL;
+	/* it may have closed since */
+	wl_list_for_each(c, &clients, link)
+		if (c == lastgrab && c->mon && (overview || VISIBLEON(c, c->mon)))
+			return c;
+	return NULL;
+}
+
+/* from the pointer to the bottom right corner of the resized window */
+static double grabdx, grabdy;
+
+/* The pointer in the coordinates of c's workspace, zoomed out or not */
+static void
+pointeronws(Client *c, double *x, double *y)
+{
+	double ox, oy, s;
+
+	*x = cursor->x;
+	*y = cursor->y;
+	if (overview) {
+		wsorigin(c->mon, c->ws, &ox, &oy, &s);
+		*x = (*x - ox) / s + c->mon->m.x;
+		*y = (*y - oy) / s + c->mon->m.y;
+	}
+}
+
+static void
+resizemotion(void)
+{
+	double x, y;
+
+	pointeronws(grabc, &x, &y);
+	resize(grabc, (struct wlr_box){.x = grabc->geom.x, .y = grabc->geom.y,
+		.width = (int)round(x + grabdx) - grabc->geom.x,
+		.height = (int)round(y + grabdy) - grabc->geom.y}, 1);
+	/* hidden in the overview, it gets no frame events to redraw with */
+	if (overview)
+		client_send_frame_done(grabc);
 }
 
 void
@@ -318,15 +406,13 @@ motionnotify(uint32_t time, struct wlr_input_device *device, double dx, double d
 		dragmotion();
 		return;
 	}
+	if (cursor_mode == CurResize) {
+		resizemotion();
+		return;
+	}
 	if (overview && !locked && !overviewonbar()) {
 		wlr_cursor_set_xcursor(cursor, cursor_mgr, "default");
 		wlr_seat_pointer_notify_clear_focus(seat);
-		return;
-	}
-
-	if (cursor_mode == CurResize) {
-		resize(grabc, (struct wlr_box){.x = grabc->geom.x, .y = grabc->geom.y,
-			.width = (int)round(cursor->x) - grabc->geom.x, .height = (int)round(cursor->y) - grabc->geom.y}, 1);
 		return;
 	}
 
@@ -373,9 +459,22 @@ motionrelative(struct wl_listener *listener, void *data)
 void
 moveresize(const Arg *arg)
 {
+	double x, y, ox, oy, s;
+	struct wlr_box box;
+	int again;
+
 	if (cursor_mode != CurNormal && cursor_mode != CurPressed)
 		return;
-	xytonode(cursor->x, cursor->y, NULL, &grabc, NULL, NULL, NULL);
+	/* no button holds a grab started from the keyboard */
+	if (cursor_mode == CurNormal)
+		dragbutton = 0;
+	/* the overview only shows copies, which the pointer goes through */
+	if ((again = (grabc = samegrab()) != NULL))
+		focusclient(grabc, NULL, 1);
+	else if (overview && !overviewonbar())
+		grabc = overviewhit();
+	else
+		xytonode(cursor->x, cursor->y, NULL, &grabc, NULL, NULL, NULL);
 	if (!grabc || client_is_unmanaged(grabc) || grabc->isfullscreen || !grabc->mon) {
 		grabc = NULL;
 		return;
@@ -389,11 +488,35 @@ moveresize(const Arg *arg)
 		/* only floating windows are resized with the pointer */
 		floatwindow(grabc, 1);
 		cursor_mode = CurResize;
-		/* Doesn't work for X11 output - the next absolute motion event
-		 * returns the cursor to where it started */
-		wlr_cursor_warp_closest(cursor, NULL,
-				grabc->geom.x + grabc->geom.width,
-				grabc->geom.y + grabc->geom.height);
+		/* a running animation would lag behind the pointer */
+		grabc->openstart = 0;
+		springset(&grabc->offx, 0);
+		springset(&grabc->offy, 0);
+		springset(&grabc->offw, 0);
+		springset(&grabc->offh, 0);
+		redraw(grabc->mon);
+		/* The pointer stays where it is, so that the next click still
+		 * finds the window. If floating moved the window away from it,
+		 * it goes just inside the corner */
+		box = grabc->geom;
+		pointeronws(grabc, &x, &y);
+		if (!again && !wlr_box_contains_point(&box, x, y)) {
+			x = box.x + MAX(box.width - 16, 0);
+			y = box.y + MAX(box.height - 16, 0);
+			grabdx = box.x + box.width - x;
+			grabdy = box.y + box.height - y;
+			if (overview) {
+				wsorigin(grabc->mon, grabc->ws, &ox, &oy, &s);
+				x = ox + (x - grabc->mon->m.x) * s;
+				y = oy + (y - grabc->mon->m.y) * s;
+			}
+			/* Doesn't work for X11 output - the next absolute motion
+			 * event returns the cursor to where it started */
+			wlr_cursor_warp_closest(cursor, NULL, x, y);
+		} else {
+			grabdx = box.x + box.width - x;
+			grabdy = box.y + box.height - y;
+		}
 		wlr_cursor_set_xcursor(cursor, cursor_mgr, "se-resize");
 		break;
 	}
@@ -465,14 +588,15 @@ xytonode(double x, double y, struct wlr_surface **psurface,
 
 	for (layer = NUM_LAYERS - 1; !surface && !c && layer >= (locked ? LyrBlock : LyrBg); layer--) {
 		if (layer == LyrIMPopup ||
-				!(node = wlr_scene_node_at(&layers[layer]->node, x, y, nx, ny))
-				|| node->type != WLR_SCENE_NODE_BUFFER)
+				!(node = wlr_scene_node_at(&layers[layer]->node, x, y, nx, ny)))
 			continue;
 
-		if ((scene_surface = wlr_scene_surface_try_from_buffer(
+		if (node->type != WLR_SCENE_NODE_BUFFER)
+			c = node->data; /* a border */
+		else if ((scene_surface = wlr_scene_surface_try_from_buffer(
 				wlr_scene_buffer_from_node(node))))
 			surface = scene_surface->surface;
-		else /* snapshot of a client during a transaction */
+		else /* snapshot or animated copy of a client */
 			c = node->data;
 	}
 

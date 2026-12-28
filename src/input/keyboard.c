@@ -157,6 +157,7 @@ keypress(struct wl_listener *listener, void *data)
 					consumed[event->keycode] = 1;
 				logmsg(LogDebug, "azoth.input", "binding matched: keycode %u, modifiers 0x%x",
 						event->keycode, group->mods);
+				forgetgrab();
 				before = focusstate();
 				key->func(&key->arg);
 				warpcursor(before);

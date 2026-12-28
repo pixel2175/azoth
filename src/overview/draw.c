@@ -180,6 +180,18 @@ clonenode(struct wlr_scene_node *node, struct wlr_scene_tree *dst,
 	clonechild(node, dst, x, y, 0, 0, scale, scale, alpha, clip);
 }
 
+/* Lets the pointer find the window behind its copy */
+static void
+setowner(struct wlr_scene_node *node, Client *c)
+{
+	struct wlr_scene_node *child;
+
+	node->data = c;
+	if (node->type == WLR_SCENE_NODE_TREE)
+		wl_list_for_each(child, &wlr_scene_tree_from_node(node)->children, link)
+			setowner(child, c);
+}
+
 /* Draws a window stretched to w by h at x, y, its border s times as thick */
 static void
 drawwindow(Client *c, struct wlr_scene_tree *tree, double x, double y,
@@ -307,6 +319,7 @@ overviewdraw(Monitor *m)
 		drawwindow(c, c->mirror, box.x + box.width * (1 - z) / 2,
 				box.y + box.height * (1 - z) / 2,
 				box.width * z, box.height * z, z, (float)MIN(MAX(p, 0), 1), &m->m);
+		setowner(&c->mirror->node, c);
 	}
 
 	if (!overviewactive(m))

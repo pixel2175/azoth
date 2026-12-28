@@ -56,6 +56,7 @@ void motionabsolute(struct wl_listener *listener, void *data);
 void motionnotify(uint32_t time, struct wlr_input_device *device, double dx, double dy, double dx_unaccel, double dy_unaccel);
 void motionrelative(struct wl_listener *listener, void *data);
 void moveresize(const Arg *arg);
+void forgetgrab(void);
 void refocuspointer(void *data);
 void requeststartdrag(struct wl_listener *listener, void *data);
 void requestmove(struct wl_listener *listener, void *data);
