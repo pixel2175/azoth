@@ -17,11 +17,24 @@ fullscreenin(Monitor *m, int column)
 	return NULL;
 }
 
+/* The window area, less the part of the gaps that the windows don't leave
+ * themselves: each one takes half a gap off every side */
+static struct wlr_box
+tilearea(Monitor *m)
+{
+	int edge = gaps - gaps / 2; /* the other half */
+
+	return (struct wlr_box){m->w.x + edge, m->w.y + edge,
+		m->w.width - gaps, m->w.height - gaps};
+}
+
 void
 scroll(Monitor *m)
 {
 	Client *c, *fs, *focus = focusedtile(m);
 	int i, ncols = 0, x, total = 0, fx = 0, fw = 0, *offset, center, mid;
+	int near = gaps / 2;
+	struct wlr_box a = tilearea(m);
 
 	wl_list_for_each(c, &clients, link)
 		if (incolumns(c, m) && c->column >= ncols)
@@ -33,7 +46,7 @@ scroll(Monitor *m)
 		wl_list_for_each(c, &clients, link) {
 			if (incolumns(c, m) && c->column == i) {
 				int w = fullscreenin(m, i) ? m->m.width
-						: (int)roundf(m->w.width * columnwidth(c));
+						: (int)roundf(a.width * columnwidth(c));
 
 				if (i == focus->column) {
 					fx = total;
@@ -46,47 +59,48 @@ scroll(Monitor *m)
 	}
 
 	offset = scrolloffset(m, m->ws);
-	mid = fx - (m->w.width - fw) / 2; /* where the focused column is centered */
+	mid = fx - (a.width - fw) / 2; /* where the focused column is centered */
 	center = centerfocused || m->centerws == m->ws + 1;
 	if (m->centerws == m->ws + 1)
 		m->centerws = 0;
 	/* but not while dragging, so that the columns hold still under the pointer */
 	if (!dragged) {
 		/* scroll as little as needed */
-		if (fx + fw > *offset + m->w.width)
-			*offset = fx + fw - m->w.width;
+		if (fx + fw > *offset + a.width)
+			*offset = fx + fw - a.width;
 		if (fx < *offset)
 			*offset = fx;
 		if (center)
 			*offset = mid;
 	}
 	/* a gap is left at a side only to keep the focused column where it is */
-	*offset = MAX(MIN(0, mid), MIN(*offset, MAX(total - m->w.width, fx)));
+	*offset = MAX(MIN(0, mid), MIN(*offset, MAX(total - a.width, fx)));
 
 	/* a focused fullscreen column lines up with the output */
 	if (!dragged && fullscreenin(m, focus->column))
-		*offset = fx + m->w.x - m->m.x;
+		*offset = fx + a.x - m->m.x;
 
 	for (i = 0, x = 0; i < ncols; i++) {
 		int n = 0, j = 0, y = 0, w = 0;
 
 		wl_list_for_each(c, &clients, link) {
 			if (incolumns(c, m) && c->column == i) {
-				w = (int)roundf(m->w.width * columnwidth(c));
+				w = (int)roundf(a.width * columnwidth(c));
 				n += !c->isfullscreen;
 			}
 		}
 		if ((fs = fullscreenin(m, i))) {
 			w = m->m.width;
-			resize(fs, (struct wlr_box){.x = m->w.x + x - *offset, .y = m->m.y,
+			resize(fs, (struct wlr_box){.x = a.x + x - *offset, .y = m->m.y,
 					.width = w, .height = m->m.height}, 0);
 		}
 		wl_list_for_each(c, &clients, link) {
 			if (!incolumns(c, m) || c->column != i || c->isfullscreen)
 				continue;
-			resize(c, (struct wlr_box){.x = m->w.x + x - *offset, .y = m->w.y + y,
-					.width = w, .height = (m->w.height - y) / (n - j)}, 0);
-			y += c->geom.height;
+			resize(c, (struct wlr_box){.x = a.x + x - *offset + near,
+					.y = a.y + y + near, .width = w - gaps,
+					.height = (a.height - y) / (n - j) - gaps}, 0);
+			y += c->geom.height + gaps;
 			j++;
 		}
 		x += w;

@@ -183,6 +183,9 @@ layout {
     // Background used for fullscreen windows.
     fullscreen-color "#000000"
 
+    // Space in pixels between tiled windows and around them.
+    gaps 8
+
     // Visual hint showing where a dragged window will be inserted.
     insert-hint {
         // off

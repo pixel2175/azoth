@@ -56,6 +56,7 @@ extern int centerfocused; /* always center the focused column */
 extern int bypass_surface_visibility;
 extern unsigned int borderpx;
 extern unsigned int snap;
+extern int gaps; /* between tiled windows and around them */
 extern float rootcolor[4];
 extern float bordercolor[4];
 extern float focuscolor[4];

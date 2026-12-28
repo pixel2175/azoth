@@ -24,6 +24,7 @@ int centerfocused = 0;
 int bypass_surface_visibility = 0;
 unsigned int borderpx = 1;
 unsigned int snap = 32;
+int gaps = 0;
 float rootcolor[4] = COLOR(0x222222ff);
 float bordercolor[4] = COLOR(0x444444ff);
 float focuscolor[4] = COLOR(0x005577ff);
@@ -176,6 +177,7 @@ static const Option options[] = {
 	{"touch", "off", BOOL, &touch_off},
 	{"touch", "screen-region", REGION, touch_region},
 	{"layout", "snap", INT, &snap, 0, 10000},
+	{"layout", "gaps", INT, &gaps, 0, 500},
 	{"layout", "background-color", COLOR, rootcolor},
 	{"layout", "fullscreen-color", COLOR, fullscreen_bg},
 	{"layout", "center-focused-column", ENUM, &centerfocused, .names = centernames},
