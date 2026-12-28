@@ -1,0 +1,254 @@
+[
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_anim_spring.c.o -MF azoth.p/src_anim_spring.c.o.d -o azoth.p/src_anim_spring.c.o -c ../src/anim/spring.c",
+    "file": "../src/anim/spring.c",
+    "output": "azoth.p/src_anim_spring.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_anim_window.c.o -MF azoth.p/src_anim_window.c.o.d -o azoth.p/src_anim_window.c.o -c ../src/anim/window.c",
+    "file": "../src/anim/window.c",
+    "output": "azoth.p/src_anim_window.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_config_binds.c.o -MF azoth.p/src_config_binds.c.o.d -o azoth.p/src_config_binds.c.o -c ../src/config/binds.c",
+    "file": "../src/config/binds.c",
+    "output": "azoth.p/src_config_binds.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_config_error.c.o -MF azoth.p/src_config_error.c.o.d -o azoth.p/src_config_error.c.o -c ../src/config/error.c",
+    "file": "../src/config/error.c",
+    "output": "azoth.p/src_config_error.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_config_load.c.o -MF azoth.p/src_config_load.c.o.d -o azoth.p/src_config_load.c.o -c ../src/config/load.c",
+    "file": "../src/config/load.c",
+    "output": "azoth.p/src_config_load.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_config_parse.c.o -MF azoth.p/src_config_parse.c.o.d -o azoth.p/src_config_parse.c.o -c ../src/config/parse.c",
+    "file": "../src/config/parse.c",
+    "output": "azoth.p/src_config_parse.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_config_reload.c.o -MF azoth.p/src_config_reload.c.o.d -o azoth.p/src_config_reload.c.o -c ../src/config/reload.c",
+    "file": "../src/config/reload.c",
+    "output": "azoth.p/src_config_reload.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_config_settings.c.o -MF azoth.p/src_config_settings.c.o.d -o azoth.p/src_config_settings.c.o -c ../src/config/settings.c",
+    "file": "../src/config/settings.c",
+    "output": "azoth.p/src_config_settings.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_core_globals.c.o -MF azoth.p/src_core_globals.c.o.d -o azoth.p/src_core_globals.c.o -c ../src/core/globals.c",
+    "file": "../src/core/globals.c",
+    "output": "azoth.p/src_core_globals.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_core_main.c.o -MF azoth.p/src_core_main.c.o.d -o azoth.p/src_core_main.c.o -c ../src/core/main.c",
+    "file": "../src/core/main.c",
+    "output": "azoth.p/src_core_main.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_core_server.c.o -MF azoth.p/src_core_server.c.o.d -o azoth.p/src_core_server.c.o -c ../src/core/server.c",
+    "file": "../src/core/server.c",
+    "output": "azoth.p/src_core_server.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_core_spawn.c.o -MF azoth.p/src_core_spawn.c.o.d -o azoth.p/src_core_spawn.c.o -c ../src/core/spawn.c",
+    "file": "../src/core/spawn.c",
+    "output": "azoth.p/src_core_spawn.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_core_transaction.c.o -MF azoth.p/src_core_transaction.c.o.d -o azoth.p/src_core_transaction.c.o -c ../src/core/transaction.c",
+    "file": "../src/core/transaction.c",
+    "output": "azoth.p/src_core_transaction.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_constraints.c.o -MF azoth.p/src_input_constraints.c.o.d -o azoth.p/src_input_constraints.c.o -c ../src/input/constraints.c",
+    "file": "../src/input/constraints.c",
+    "output": "azoth.p/src_input_constraints.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_devices.c.o -MF azoth.p/src_input_devices.c.o.d -o azoth.p/src_input_devices.c.o -c ../src/input/devices.c",
+    "file": "../src/input/devices.c",
+    "output": "azoth.p/src_input_devices.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_drag.c.o -MF azoth.p/src_input_drag.c.o.d -o azoth.p/src_input_drag.c.o -c ../src/input/drag.c",
+    "file": "../src/input/drag.c",
+    "output": "azoth.p/src_input_drag.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_ime.c.o -MF azoth.p/src_input_ime.c.o.d -o azoth.p/src_input_ime.c.o -c ../src/input/ime.c",
+    "file": "../src/input/ime.c",
+    "output": "azoth.p/src_input_ime.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_keyboard.c.o -MF azoth.p/src_input_keyboard.c.o.d -o azoth.p/src_input_keyboard.c.o -c ../src/input/keyboard.c",
+    "file": "../src/input/keyboard.c",
+    "output": "azoth.p/src_input_keyboard.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_pointer.c.o -MF azoth.p/src_input_pointer.c.o.d -o azoth.p/src_input_pointer.c.o -c ../src/input/pointer.c",
+    "file": "../src/input/pointer.c",
+    "output": "azoth.p/src_input_pointer.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_seat.c.o -MF azoth.p/src_input_seat.c.o.d -o azoth.p/src_input_seat.c.o -c ../src/input/seat.c",
+    "file": "../src/input/seat.c",
+    "output": "azoth.p/src_input_seat.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_tablet.c.o -MF azoth.p/src_input_tablet.c.o.d -o azoth.p/src_input_tablet.c.o -c ../src/input/tablet.c",
+    "file": "../src/input/tablet.c",
+    "output": "azoth.p/src_input_tablet.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_touch.c.o -MF azoth.p/src_input_touch.c.o.d -o azoth.p/src_input_touch.c.o -c ../src/input/touch.c",
+    "file": "../src/input/touch.c",
+    "output": "azoth.p/src_input_touch.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_input_warp.c.o -MF azoth.p/src_input_warp.c.o.d -o azoth.p/src_input_warp.c.o -c ../src/input/warp.c",
+    "file": "../src/input/warp.c",
+    "output": "azoth.p/src_input_warp.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_layout_columns.c.o -MF azoth.p/src_layout_columns.c.o.d -o azoth.p/src_layout_columns.c.o -c ../src/layout/columns.c",
+    "file": "../src/layout/columns.c",
+    "output": "azoth.p/src_layout_columns.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_layout_drop.c.o -MF azoth.p/src_layout_drop.c.o.d -o azoth.p/src_layout_drop.c.o -c ../src/layout/drop.c",
+    "file": "../src/layout/drop.c",
+    "output": "azoth.p/src_layout_drop.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_layout_scroll.c.o -MF azoth.p/src_layout_scroll.c.o.d -o azoth.p/src_layout_scroll.c.o -c ../src/layout/scroll.c",
+    "file": "../src/layout/scroll.c",
+    "output": "azoth.p/src_layout_scroll.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_layout_workspace.c.o -MF azoth.p/src_layout_workspace.c.o.d -o azoth.p/src_layout_workspace.c.o -c ../src/layout/workspace.c",
+    "file": "../src/layout/workspace.c",
+    "output": "azoth.p/src_layout_workspace.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_output_management.c.o -MF azoth.p/src_output_management.c.o.d -o azoth.p/src_output_management.c.o -c ../src/output/management.c",
+    "file": "../src/output/management.c",
+    "output": "azoth.p/src_output_management.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_output_monitor.c.o -MF azoth.p/src_output_monitor.c.o.d -o azoth.p/src_output_monitor.c.o -c ../src/output/monitor.c",
+    "file": "../src/output/monitor.c",
+    "output": "azoth.p/src_output_monitor.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_overview_draw.c.o -MF azoth.p/src_overview_draw.c.o.d -o azoth.p/src_overview_draw.c.o -c ../src/overview/draw.c",
+    "file": "../src/overview/draw.c",
+    "output": "azoth.p/src_overview_draw.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_overview_overview.c.o -MF azoth.p/src_overview_overview.c.o.d -o azoth.p/src_overview_overview.c.o -c ../src/overview/overview.c",
+    "file": "../src/overview/overview.c",
+    "output": "azoth.p/src_overview_overview.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_overview_place.c.o -MF azoth.p/src_overview_place.c.o.d -o azoth.p/src_overview_place.c.o -c ../src/overview/place.c",
+    "file": "../src/overview/place.c",
+    "output": "azoth.p/src_overview_place.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_shell_idle.c.o -MF azoth.p/src_shell_idle.c.o.d -o azoth.p/src_shell_idle.c.o -c ../src/shell/idle.c",
+    "file": "../src/shell/idle.c",
+    "output": "azoth.p/src_shell_idle.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_shell_layer.c.o -MF azoth.p/src_shell_layer.c.o.d -o azoth.p/src_shell_layer.c.o -c ../src/shell/layer.c",
+    "file": "../src/shell/layer.c",
+    "output": "azoth.p/src_shell_layer.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_shell_lock.c.o -MF azoth.p/src_shell_lock.c.o.d -o azoth.p/src_shell_lock.c.o -c ../src/shell/lock.c",
+    "file": "../src/shell/lock.c",
+    "output": "azoth.p/src_shell_lock.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_shell_xdg.c.o -MF azoth.p/src_shell_xdg.c.o.d -o azoth.p/src_shell_xdg.c.o -c ../src/shell/xdg.c",
+    "file": "../src/shell/xdg.c",
+    "output": "azoth.p/src_shell_xdg.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_shell_xwayland.c.o -MF azoth.p/src_shell_xwayland.c.o.d -o azoth.p/src_shell_xwayland.c.o -c ../src/shell/xwayland.c",
+    "file": "../src/shell/xwayland.c",
+    "output": "azoth.p/src_shell_xwayland.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_util_log.c.o -MF azoth.p/src_util_log.c.o.d -o azoth.p/src_util_log.c.o -c ../src/util/log.c",
+    "file": "../src/util/log.c",
+    "output": "azoth.p/src_util_log.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_util_util.c.o -MF azoth.p/src_util_util.c.o.d -o azoth.p/src_util_util.c.o -c ../src/util/util.c",
+    "file": "../src/util/util.c",
+    "output": "azoth.p/src_util_util.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_window_actions.c.o -MF azoth.p/src_window_actions.c.o.d -o azoth.p/src_window_actions.c.o -c ../src/window/actions.c",
+    "file": "../src/window/actions.c",
+    "output": "azoth.p/src_window_actions.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_window_focus.c.o -MF azoth.p/src_window_focus.c.o.d -o azoth.p/src_window_focus.c.o -c ../src/window/focus.c",
+    "file": "../src/window/focus.c",
+    "output": "azoth.p/src_window_focus.c.o"
+  },
+  {
+    "directory": "/home/pixel/some/shit/build",
+    "command": "/usr/bin/ccache cc -Iazoth.p -I. -I.. -I../src -I/usr/local/include/wlroots-0.20 -I/usr/include/pixman-1 -I/usr/include/elogind -I/usr/include/libdrm -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -O0 -g -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L '-DSYSCONFDIR=\"/etc\"' -Wpedantic -Wall -Wextra -Wdeclaration-after-statement -Wno-unused-parameter -Wshadow -Wunused-macros -Werror=strict-prototypes -Werror=implicit -Werror=return-type -Werror=incompatible-pointer-types -Wfloat-conversion -DXWAYLAND -MD -MQ azoth.p/src_window_geometry.c.o -MF azoth.p/src_window_geometry.c.o.d -o azoth.p/src_window_geometry.c.o -c ../src/window/geometry.c",
+    "file": "../src/window/geometry.c",
+    "output": "azoth.p/src_window_geometry.c.o"
+  }
+]

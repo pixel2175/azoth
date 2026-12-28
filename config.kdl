@@ -1,0 +1,516 @@
+// Azoth configuration.
+//
+// Location:
+//   ~/.config/azoth/config.kdl
+//   /etc/azoth/config.kdl (fallback)
+//
+// All values shown here are Azoth's defaults unless noted otherwise.
+// Changes are applied when the file is saved.
+// The no-xwayland setting requires restarting
+// If the configuration contains an error, Azoth rejects the whole file,
+// keeps the previous configuration, and logs the reason.
+// run `azoth --check` to validate the configuration
+
+cursor {
+    // Xcursor theme name. The theme must be installed and available to the
+    // compositor.
+    xcursor-theme "Bocchi-The-Cursor-Alt-Cross"
+
+    // Cursor size in logical pixels.
+    xcursor-size 24
+}
+
+startup {
+    // Start a program with arguments passed directly (no shell parsing).
+    // spawn "waybar"
+
+    // Run a command through the shell. Use this for pipes, redirects,
+    // variable expansion, command substitution, and shell operators.
+    // spawn-sh "swaybg -i ~/wallpaper.png"
+
+    // Your startup programs:
+    spawn "mako"
+    spawn "foot --server"
+}
+
+input {
+    keyboard {
+        xkb {
+            // XKB keyboard configuration. Uncomment only the values you need.
+            // layout "us"
+            // variant ""
+            // model "pc105"
+            // rules "evdev"
+
+            // XKB options. "caps:escape" makes Caps Lock act as Escape.
+            // options "caps:escape"
+        }
+
+        // Delay before a held key starts repeating, in milliseconds.
+        repeat-delay 180
+
+        // Number of key repeats per second after repeat-delay.
+        repeat-rate 100
+    }
+
+    // Applies to touchpads and mice where supported.
+    touchpad {
+        // A tap is treated as a click.
+        tap
+
+        // Drag by tapping and holding.
+        drag true
+
+        // Keep dragging after lifting the finger, until another tap.
+        drag-lock
+
+        // Reverse the scrolling direction.
+        natural-scroll false
+
+        // Disable the touchpad while typing.
+        dwt
+
+        // Swap left and right button behavior.
+        left-handed false
+
+        // Emulate a middle click using simultaneous left and right clicks.
+        middle-emulation false
+
+        // Scrolling method:
+        //   "no-scroll", "two-finger", "edge", "on-button-down"
+        scroll-method "two-finger"
+
+        // Click interpretation:
+        //   "button-areas" uses the physical clickpad regions.
+        //   "clickfinger" chooses the button based on the number of fingers.
+        click-method "button-areas"
+
+        // Pointer acceleration:
+        //   "adaptive" adjusts acceleration based on movement speed.
+        //   "flat" applies a constant speed multiplier.
+        accel-profile "adaptive"
+
+        // Acceleration speed. Usually in the range -1.0 to 1.0.
+        accel-speed 0.0
+
+        // Mapping of one-, two-, and three-finger taps to mouse buttons.
+        //   "left-right-middle", "left-middle-right"
+        tap-button-map "left-right-middle"
+
+        // Disable the touchpad while an external mouse is connected.
+        // disabled-on-external-mouse
+
+        // Disable this touchpad.
+        // off
+    }
+
+    tablet {
+        // Disable this tablet.
+        // off
+
+        // Map the tablet to a specific output. Use the output's exact name.
+        // map-to-output "HDMI-A-1"
+
+        // Map the tablet to the output containing the focused window.
+        // Do not use this together with map-to-output.
+        // map-to-focused-window
+
+        // Active tablet area, expressed as fractions from 0.0 to 1.0.
+        // These coordinates are relative to the tablet's physical area.
+        active-area x=0.0 y=0.0 width=1.0 height=1.0
+
+        // Portion of the output used by the tablet, also as fractions.
+        screen-region x=0.0 y=0.0 width=1.0 height=1.0
+    }
+
+    touch {
+        // Disable touchscreen input.
+        off
+
+        // Map touch input to a specific output.
+        // map-to-output "eDP-1"
+
+        // Portion of the output used by touch input.
+        screen-region x=0.0 y=0.0 width=1.0 height=1.0
+    }
+
+    // Focus the window under the pointer when the pointer enters it.
+    focus-follows-mouse
+
+    // Move the pointer to the newly focused window.
+    warp-mouse-to-focus
+
+    // Modifier used as Mod in key bindings.
+    // Valid values: "Alt", "Super", "Ctrl", "Shift".
+    mod-key "Super"
+}
+
+// Configure an output by its exact connector name. Use `azoth`'s output
+// information to find the names available on your system.
+//
+// scale changes the logical size of the output.
+// transform accepts: "normal", "90", "180", "270", "flipped",
+// "flipped-90", "flipped-180", "flipped-270".
+// position sets the output's logical position in the global layout.
+// An output-specific layout block can override layout defaults for that output.
+// you can use `wlr-randr`
+
+// output "eDP-1" {
+//     scale 1.0
+//     transform "normal"
+//     position x=0 y=0
+//     layout {
+//         default-column-width { proportion 0.5; }
+//     }
+// }
+
+
+layout {
+    // Initial width of new columns. A proportion is relative to the output's
+    // usable width. Other supported forms can be configured here if desired.
+    default-column-width { proportion 1.0; }
+
+    // Keep the focused column centered: "never" or "always".
+    center-focused-column "never"
+
+    // Distance in logical pixels used when snapping windows during movement.
+    snap 32
+
+    // Background behind workspaces. Use "transparent" or an alpha value to
+    // let the backdrop/wallpaper show through.
+    background-color "#00000000"
+
+    // Background used for fullscreen windows.
+    fullscreen-color "#000000"
+
+    // Visual hint showing where a dragged window will be inserted.
+    insert-hint {
+        // off
+        color "#7fc8ff80"
+    }
+
+    border {
+        // Border thickness in logical pixels. Zero disables visible borders.
+        width 0
+
+        // Focused, unfocused, and urgent window border colors.
+        active-color "#005577"
+        inactive-color "#444444"
+        urgent-color "#ff0000"
+    }
+}
+
+overview {
+    // Scale used to display workspaces in the overview. Valid range: 0.1–0.75.
+    zoom 0.6
+
+    // Color behind the workspace previews.
+    backdrop-color "#262626"
+
+    // Optional bindings active only while the overview is open.
+    // These are checked before the normal binds below.
+    // Use "none" to disable a normal binding while in the overview.
+    //
+    // binds {
+    //     WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    //     WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    //     Q repeat=false { close-window; }
+    //     MouseMiddle { close-window; }
+    // }
+}
+
+animations {
+    // Disable every animation.
+    // off
+
+    // Global animation speed multiplier. Values above 1.0 are slower.
+    slowdown 1.0
+
+    // Animation definitions accept:
+    //   off
+    //   spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+    //   duration-ms 150
+    //   curve "ease-out-expo"
+    //
+    // Spring parameters:
+    //   damping-ratio: 0.1–10. Values below 1.0 can produce bouncing.
+    //   stiffness: higher values generally make the spring faster.
+    //   epsilon: threshold used to decide when the spring has settled.
+    //
+    // Duration animations use duration-ms and a curve. Supported curves include
+    // "ease-out-expo", "ease-out-quad", "ease-out-cubic", and "linear".
+    // A custom curve can be written as:
+    //   curve "cubic-bezier" 0.05 0.7 0.1 1 // check `https://cubic-bezier.com`
+
+    // Switching between workspaces.
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+
+    // A new window appearing.
+    window-open {
+        duration-ms 250
+        curve "ease-out-cubic"
+    }
+
+    // A window closing.
+    window-close {
+        duration-ms 150
+        curve "ease-out-quad"
+    }
+
+    // Window movement, including column scrolling.
+    window-movement {
+        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+    }
+
+    // Window width, fullscreen, and floating-state changes.
+    window-resize {
+        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+    }
+
+    // Opening and closing the overview.
+    overview-open-close {
+        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+    }
+}
+
+gestures {
+    hot-corners {
+        // `off` disables all hot corners.
+        // Each corner accepts one action from the binds action list, except
+        // pointer actions such as move and resize.
+        //
+        // top-left { toggle-overview; }
+        // top-right { spawn "wmenu-run"; }
+        // bottom-left { focus-workspace-previous; }
+        // bottom-right { spawn-sh "notify-send hi"; }
+
+        top-left {
+            spawn "fuzzel"
+        }
+    }
+}
+
+// Rules match windows using regular expressions. The match can use app-id,
+// title, or both. Rule actions are applied to matching windows.
+//
+// window-rule {
+//     match app-id="^firefox$"
+//     open-on-workspace 9
+//     open-floating false
+//     // open-on-output "eDP-1"
+// }
+
+// Layer rules match layer-surface namespaces using regular expressions.
+// This rule places wallpaper surfaces inside the backdrop rather than
+// creating a separate wallpaper copy for each workspace.
+//
+// To see the wallpaper through workspaces, use a transparent or translucent
+// layout background-color.
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+}
+
+settings {
+    // Disable XWayland support. Restart Azoth after changing this setting.
+    // no-xwayland
+
+    // wlroots log verbosity. "silent" mutes wlroots messages.
+    // Other values include "error", "warn", "info", and "debug".
+    log-level "error"
+
+    // Allow surfaces to be displayed even when normal visibility checks would
+    // hide them. Leave disabled unless you specifically need this behavior.
+    bypass-surface-visibility false
+}
+
+// Defining this section replaces the built-in bindings: only the bindings
+// listed here will work. If the section is omitted, Azoth's built-in bindings
+// are used.
+//
+// Syntax:
+//   Modifiers+Key [options] { action [arguments]; }
+//
+// Modifiers: Mod, Ctrl, Shift, Alt, Super.
+// Mod is the modifier selected by input.mod-key.
+//
+// Keys: XKB key names, MouseLeft, MouseRight, MouseMiddle, MouseBack,
+// MouseForward, WheelScrollUp, WheelScrollDown, WheelScrollLeft, and
+// WheelScrollRight.
+//
+// Binding options:
+//   repeat=false             Run once instead of repeating while held.
+//   cooldown-ms=150          Limit how often a wheel binding can run.
+//   allow-when-locked=true   Allow the binding while the session is locked.
+//
+// Actions used below and available in this configuration:
+//
+//   spawn "program" "arg"...       Start a program without a shell.
+//   spawn-sh "shell command"       Run a command through a shell.
+//   close-window                   Close the focused window.
+//   fullscreen-window              Toggle fullscreen for the focused window.
+//   toggle-window-floating         Toggle floating state.
+//   switch-focus-between-floating-and-tiling
+//                                  Move focus between floating and tiled windows.
+//   maximize-column                Toggle the focused column's maximized width.
+//   set-column-width "+5%"         Change the focused column width.
+//   swap-with-master               Swap the focused window with the master window.
+//   center-column                  Center the focused column.
+//   consume-or-expel-window-left|right
+//                                  Merge a window into the neighboring column,
+//                                  or expel it from the current column.
+//   focus-column-left|right        Focus the neighboring column.
+//   move-column-left|right         Move the focused column.
+//   focus-window-down-or-top       Focus the next window, or the top window.
+//   focus-window-up-or-bottom      Focus the previous window, or the bottom window.
+//   focus-window-or-workspace-down|up
+//                                  Move focus through windows and cross workspace
+//                                  boundaries when needed.
+//   focus-workspace N              Focus workspace N.
+//   focus-workspace-up|down        Focus the adjacent workspace.
+//   focus-workspace-previous       Return to the previously focused workspace.
+//   move-window-down-or-to-workspace-down
+//   move-window-up-or-to-workspace-up
+//                                  Move a window within its column, crossing to
+//                                  an adjacent workspace when needed.
+//   move-window-to-workspace N [focus=true|false]
+//                                  Move the window to a numbered workspace.
+//   move-window-to-workspace-up|down
+//                                  Move the window to the adjacent workspace.
+//   focus-monitor-left|right|up|down
+//                                  Focus the adjacent output.
+//   move-window-to-monitor-left|right|up|down
+//                                  Move the focused window to an adjacent output.
+//   move                             Drag a window with the pointer.
+//   resize                           Resize a floating window with the pointer.
+//   toggle-overview                  Toggle the overview.
+//   open-overview / close-overview   Open or close the overview.
+//   quit                             Exit Azoth.
+//   chvt N                           Switch to virtual terminal N.
+//
+// Mouse movement: a blue insertion area shows where a dragged tiled window will
+// land. Right-click during the drag to switch between floating and tiled.
+// Holding a dragged window near an output edge scrolls the columns.
+//
+// Overview interaction: drag windows between workspaces. Dragging between two
+// workspaces can create a new workspace. Click a window or workspace to select
+// it; scroll to change workspace, or hold Shift to change columns. Arrow keys
+// navigate. Escape or Return leaves the overview.
+//
+// The bindings below are taken from the second supplied configuration. Commands
+// that depend on local programs (fuzzel, footclient, pactl, lumen, grim, slurp,
+// wl-copy, wbg, and sta) require those programs to be installed. The brightness
+// bindings also call `niri msg focused-output`; that command must be replaced
+// with an Azoth-compatible output lookup if Niri is not running.
+
+binds {
+    // Application launcher.
+    Mod+P { spawn "fuzzel" }
+
+    // Open a new foot terminal with a unique app-id.
+    Mod+Return { spawn "footclient" }
+
+    // Volume: increase/decrease by 5%, then refresh the status indicator.
+    Ctrl+Shift+L { spawn "sh" "-c" "pactl set-sink-volume @DEFAULT_SINK@ +5%" }
+    Ctrl+Shift+H { spawn "sh" "-c" "pactl set-sink-volume @DEFAULT_SINK@ -5%" }
+
+    // Brightness: adjust the currently focused output by 5%.
+    Ctrl+Shift+K { spawn "sh" "-c" "lumen set +5%" }
+    Ctrl+Shift+J { spawn "sh" "-c" "lumen set -5%" }
+
+    // Select a screen region, capture it, and copy the PNG image.
+    Ctrl+Shift+M { spawn "sh" "-c" "grim -t png -g \"$(slurp)\" - | wl-copy --type image/png" }
+
+    // Overview and window focus.
+    Mod+O repeat=false { toggle-overview; }
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
+
+    // Column sizing and maximization.
+    Mod+Alt+H  { set-column-width "-5%"; }
+    Mod+Alt+L  { set-column-width "+5%"; }
+    Mod+F  	   { maximize-column; }
+    Mod+C      { center-column; }
+
+    // Workspace and column navigation.
+    Mod+Tab        { focus-workspace-previous; }
+    Mod+H          { focus-column-left; }
+    Mod+L          { focus-column-right; }
+    Mod+Ctrl+Left  { move-column-left; }
+    Mod+Ctrl+Right { move-column-right; }
+
+    // Consume the neighboring window into this column, or expel it.
+    Mod+Ctrl+H { consume-or-expel-window-left; }
+    Mod+Ctrl+L { consume-or-expel-window-right; }
+
+    // Move windows vertically, including across workspace boundaries.
+    Mod+Ctrl+J { move-window-down-or-to-workspace-down; }
+    Mod+Ctrl+K { move-window-up-or-to-workspace-up; }
+
+    // Move the focused window to the adjacent workspace.
+    Mod+Shift+Page_Down { move-window-to-workspace-down; }
+    Mod+Shift+Page_Up { move-window-to-workspace-up; }
+
+    // Window state and closing.
+    Mod+Q { close-window; }
+    Mod+V repeat=false { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; } // Focus the floating window used last if a tiled one is focused, and back 
+    Mod+Shift+F { fullscreen-window; }
+
+    // Monitor navigation and window movement between monitors.
+    Mod+Shift+J { focus-monitor-left; }
+    Mod+Shift+K { focus-monitor-right; }
+    Mod+Shift+H { move-window-to-monitor-left; }
+    Mod+Shift+L { move-window-to-monitor-right; }
+
+    // Exit Azoth.
+    Mod+Shift+BackSpace { quit; }
+
+    // Focus workspace 1–9. Shift+number moves the focused window there and
+    // focuses the destination workspace.
+    Mod+1 { focus-workspace 1; }
+    Mod+Shift+1 { move-window-to-workspace 1 focus=true; }
+    Mod+2 { focus-workspace 2; }
+    Mod+Shift+2 { move-window-to-workspace 2 focus=true; }
+    Mod+3 { focus-workspace 3; }
+    Mod+Shift+3 { move-window-to-workspace 3 focus=true; }
+    Mod+4 { focus-workspace 4; }
+    Mod+Shift+4 { move-window-to-workspace 4 focus=true; }
+    Mod+5 { focus-workspace 5; }
+    Mod+Shift+5 { move-window-to-workspace 5 focus=true; }
+    Mod+6 { focus-workspace 6; }
+    Mod+Shift+6 { move-window-to-workspace 6 focus=true; }
+    Mod+7 { focus-workspace 7; }
+    Mod+Shift+7 { move-window-to-workspace 7 focus=true; }
+    Mod+8 { focus-workspace 8; }
+    Mod+Shift+8 { move-window-to-workspace 8 focus=true; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+9 { move-window-to-workspace 9 focus=true; }
+
+    // Switch virtual terminals.
+    Ctrl+Alt+1 { chvt 2; }
+    Ctrl+Alt+F2 { chvt 2; }
+    Ctrl+Alt+F3 { chvt 3; }
+    Ctrl+Alt+F4 { chvt 4; }
+    Ctrl+Alt+F5 { chvt 5; }
+    Ctrl+Alt+F6 { chvt 6; }
+    Ctrl+Alt+F7 { chvt 7; }
+    Ctrl+Alt+F8 { chvt 8; }
+    Ctrl+Alt+F9 { chvt 9; }
+    Ctrl+Alt+F10 { chvt 10; }
+    Ctrl+Alt+F11 { chvt 11; }
+    Ctrl+Alt+F12 { chvt 12; }
+
+    // Pointer-driven window operations.
+    Mod+MouseLeft { move; }
+    Mod+MouseMiddle { toggle-window-floating; }
+    Mod+MouseRight { resize; }
+
+    // Scroll workspaces; Shift+scroll navigates columns.
+    Mod+WheelScrollUp { focus-workspace-up; }
+    Mod+WheelScrollDown { focus-workspace-down; }
+    Mod+Shift+WheelScrollUp { focus-column-left; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+}
