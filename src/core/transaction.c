@@ -115,6 +115,7 @@ transactionapply(void)
 		if (m->wlr_output->enabled)
 			wlr_scene_node_set_enabled(&m->fullscreen_bg->node,
 					!overviewactive(m) && !springactive(&m->wsview)
+					&& !m->swiping
 					&& (c = focustop(m)) && !animresizing(c) && (c->isfullscreen
 					|| ((p = client_get_parent(c)) && p->isfullscreen)));
 	}

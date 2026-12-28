@@ -238,6 +238,7 @@ struct Monitor {
 	int gamma_lut_changed;
 	int asleep;
 	Spring wsview;   /* workspace shown, between two while switching */
+	int swiping;     /* the fingers hold it between two */
 	Spring zoom;     /* 0 normal, 1 overview */
 	int animating, dirty;
 	double snapuntil; /* until then, sizes and places change at once */

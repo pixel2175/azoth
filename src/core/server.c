@@ -31,6 +31,9 @@ static struct wl_listener cursor_tablet_axis = {.notify = tabletaxis};
 static struct wl_listener cursor_tablet_button = {.notify = tabletbutton};
 static struct wl_listener cursor_tablet_proximity = {.notify = tabletproximity};
 static struct wl_listener cursor_tablet_tip = {.notify = tablettip};
+static struct wl_listener cursor_swipe_begin = {.notify = swipebegin};
+static struct wl_listener cursor_swipe_update = {.notify = swipeupdate};
+static struct wl_listener cursor_swipe_end = {.notify = swipeend};
 static struct wl_listener cursor_motion = {.notify = motionrelative};
 static struct wl_listener cursor_motion_absolute = {.notify = motionabsolute};
 static struct wl_listener gpu_reset = {.notify = gpureset};
@@ -63,6 +66,7 @@ static struct wl_listener *listeners[] = {
 	&backend_destroy, &cursor_axis, &cursor_button, &cursor_frame,
 	&cursor_tablet_axis, &cursor_tablet_button, &cursor_tablet_proximity,
 	&cursor_tablet_tip,
+	&cursor_swipe_begin, &cursor_swipe_update, &cursor_swipe_end,
 	&cursor_motion, &cursor_motion_absolute, &gpu_reset, &layout_change,
 	&new_idle_inhibitor, &new_input_device, &new_virtual_keyboard,
 	&new_virtual_pointer, &new_pointer_constraint, &new_output,
@@ -456,6 +460,9 @@ setup(void)
 	wl_signal_add(&cursor->events.button, &cursor_button);
 	wl_signal_add(&cursor->events.axis, &cursor_axis);
 	wl_signal_add(&cursor->events.frame, &cursor_frame);
+	wl_signal_add(&cursor->events.swipe_begin, &cursor_swipe_begin);
+	wl_signal_add(&cursor->events.swipe_update, &cursor_swipe_update);
+	wl_signal_add(&cursor->events.swipe_end, &cursor_swipe_end);
 	wl_signal_add(&cursor->events.tablet_tool_axis, &cursor_tablet_axis);
 	wl_signal_add(&cursor->events.tablet_tool_button, &cursor_tablet_button);
 	wl_signal_add(&cursor->events.tablet_tool_proximity, &cursor_tablet_proximity);

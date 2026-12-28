@@ -64,7 +64,7 @@ scroll(Monitor *m)
 	if (m->centerws == m->ws + 1)
 		m->centerws = 0;
 	/* but not while dragging, so that the columns hold still under the pointer */
-	if (!dragged) {
+	if (!dragged && !panning) {
 		/* scroll as little as needed */
 		if (fx + fw > *offset + a.width)
 			*offset = fx + fw - a.width;
@@ -77,7 +77,7 @@ scroll(Monitor *m)
 	*offset = MAX(MIN(0, mid), MIN(*offset, MAX(total - a.width, fx)));
 
 	/* a focused fullscreen column lines up with the output */
-	if (!dragged && fullscreenin(m, focus->column))
+	if (!dragged && !panning && fullscreenin(m, focus->column))
 		*offset = fx + a.x - m->m.x;
 
 	for (i = 0, x = 0; i < ncols; i++) {

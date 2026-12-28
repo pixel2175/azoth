@@ -86,6 +86,7 @@ sources = files(
   'src/input/constraints.c',
   'src/input/devices.c',
   'src/input/drag.c',
+  'src/input/gesture.c',
   'src/input/ime.c',
   'src/input/keyboard.c',
   'src/input/pointer.c',

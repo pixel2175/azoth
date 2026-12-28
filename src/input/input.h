@@ -14,6 +14,11 @@ void applypointers(void);
 /* interactive move, in input/drag.c */
 extern Client *dragged; /* the window in the air, not part of any layout */
 extern uint32_t dragbutton;
+/* three finger swipes, in input/gesture.c */
+extern int panning; /* a swipe scrolls the columns, which must not jump back */
+void swipebegin(struct wl_listener *listener, void *data);
+void swipeupdate(struct wl_listener *listener, void *data);
+void swipeend(struct wl_listener *listener, void *data);
 void dragbegin(Client *c);
 void dragmotion(void);
 void dragrelease(void);

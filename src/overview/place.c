@@ -170,7 +170,8 @@ shownbox(Client *c, struct wlr_box *box, int *clipped)
 	double view = springvalue(&m->wsview);
 	double offy = springvalue(&c->offy);
 	/* between workspaces, on its own or with all of them */
-	int moving = springactive(&m->wsview) || springactive(&c->offy);
+	int moving = m->swiping || springactive(&m->wsview)
+			|| springactive(&c->offy);
 	double away = c->ws - view;
 	int visible;
 

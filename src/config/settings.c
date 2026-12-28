@@ -79,6 +79,10 @@ enum libinput_config_click_method click_method = LIBINPUT_CONFIG_CLICK_METHOD_BU
 uint32_t send_events_mode = LIBINPUT_CONFIG_SEND_EVENTS_ENABLED;
 enum libinput_config_accel_profile accel_profile = LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE;
 double accel_speed = 0.0;
+int mouse_off = 0, mouse_natural_scrolling = 0, mouse_left_handed = 0;
+int mouse_middle_emulation = 0;
+enum libinput_config_accel_profile mouse_accel_profile = LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE;
+double mouse_accel_speed = 0.0;
 enum libinput_config_tap_button_map button_map = LIBINPUT_CONFIG_TAP_MAP_LRM;
 
 Rule *rules;
@@ -168,6 +172,12 @@ static const Option options[] = {
 	{"touchpad", "accel-profile", ENUM, &accel_profile, .names = accelnames},
 	{"touchpad", "accel-speed", DOUBLE, &accel_speed, -1, 1},
 	{"touchpad", "tap-button-map", ENUM, &button_map, .names = tapnames},
+	{"mouse", "off", BOOL, &mouse_off},
+	{"mouse", "natural-scroll", BOOL, &mouse_natural_scrolling},
+	{"mouse", "left-handed", BOOL, &mouse_left_handed},
+	{"mouse", "middle-emulation", BOOL, &mouse_middle_emulation},
+	{"mouse", "accel-profile", ENUM, &mouse_accel_profile, .names = accelnames},
+	{"mouse", "accel-speed", DOUBLE, &mouse_accel_speed, -1, 1},
 	{"tablet", "off", BOOL, &tablet_off},
 	{"tablet", "map-to-output", STRING, &tablet_output},
 	{"tablet", "map-to-focused-window", BOOL, &tablet_towindow},
@@ -212,7 +222,7 @@ static const Option options[] = {
 
 /* blocks of options inside other blocks */
 static const char *subsections[][2] = {{"input", "keyboard"}, {"input", "touchpad"},
-	{"input", "tablet"},
+	{"input", "tablet"}, {"input", "mouse"},
 	{"keyboard", "xkb"}, {"layout", "border"}, {"layout", "insert-hint"},
 	{"layout", "corners"}, {"layout", "shadow"}, {"layout", "blur"},
 	{"layout", "opacity"}};
@@ -503,7 +513,7 @@ setcolumndefault(const Node *n, MonitorRule *r)
 static int
 setspecial(const char *section, const Node *n)
 {
-	if (!strcmp(section, "touchpad") && (IS("off") || IS("disabled-on-external-mouse"))) {
+	if (!strcmp(section, "touchpad") && (IS("off"))) {
 		if (argbool(n))
 			send_events_mode = IS("off") ? LIBINPUT_CONFIG_SEND_EVENTS_DISABLED
 					: LIBINPUT_CONFIG_SEND_EVENTS_DISABLED_ON_EXTERNAL_MOUSE;

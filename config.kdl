@@ -103,6 +103,14 @@ input {
         // Disable this touchpad.
         // off
     }
+	mouse {
+		// off
+		natural-scroll false
+		left-handed false
+		middle-emulation false
+		accel-profile "flat"
+		accel-speed 0.0
+	}
 
     tablet {
         // Disable this tablet.

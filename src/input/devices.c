@@ -13,18 +13,47 @@ static struct wl_list pointers = {&pointers, &pointers};
 static void forgetpointer(struct wl_listener *listener, void *data);
 
 static void
+configuremouse(struct libinput_device *device)
+{
+	if (libinput_device_config_send_events_get_modes(device))
+		libinput_device_config_send_events_set_mode(device, mouse_off
+				? LIBINPUT_CONFIG_SEND_EVENTS_DISABLED
+				: LIBINPUT_CONFIG_SEND_EVENTS_ENABLED);
+
+	if (libinput_device_config_scroll_has_natural_scroll(device))
+		libinput_device_config_scroll_set_natural_scroll_enabled(device,
+				mouse_natural_scrolling);
+
+	if (libinput_device_config_left_handed_is_available(device))
+		libinput_device_config_left_handed_set(device, mouse_left_handed);
+
+	if (libinput_device_config_middle_emulation_is_available(device))
+		libinput_device_config_middle_emulation_set_enabled(device,
+				mouse_middle_emulation);
+
+	if (libinput_device_config_accel_is_available(device)) {
+		libinput_device_config_accel_set_profile(device, mouse_accel_profile);
+		libinput_device_config_accel_set_speed(device, mouse_accel_speed);
+	}
+}
+
+static void
 configurepointer(struct wlr_pointer *pointer)
 {
 	struct libinput_device *device;
 	if (wlr_input_device_is_libinput(&pointer->base)
 			&& (device = wlr_libinput_get_device_handle(&pointer->base))) {
 
-		if (libinput_device_config_tap_get_finger_count(device)) {
-			libinput_device_config_tap_set_enabled(device, tap_to_click);
-			libinput_device_config_tap_set_drag_enabled(device, tap_and_drag);
-			libinput_device_config_tap_set_drag_lock_enabled(device, drag_lock);
-			libinput_device_config_tap_set_button_map(device, button_map);
+		/* only touchpads can be tapped */
+		if (!libinput_device_config_tap_get_finger_count(device)) {
+			configuremouse(device);
+			return;
 		}
+
+		libinput_device_config_tap_set_enabled(device, tap_to_click);
+		libinput_device_config_tap_set_drag_enabled(device, tap_and_drag);
+		libinput_device_config_tap_set_drag_lock_enabled(device, drag_lock);
+		libinput_device_config_tap_set_button_map(device, button_map);
 
 		if (libinput_device_config_scroll_has_natural_scroll(device))
 			libinput_device_config_scroll_set_natural_scroll_enabled(device, natural_scrolling);
