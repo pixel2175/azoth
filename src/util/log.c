@@ -25,18 +25,20 @@ static void
 emit(int level, const char *target, const char *fmt, va_list ap)
 {
 	static const char *names[] = {"ERROR", " WARN", " INFO", "DEBUG"};
+	static const char *colors[] = {"\033[31m", "\033[33m", "\033[32m", "\033[34m"};
 	char msg[2048], line[2304], stamp[32];
 	struct timespec ts;
 	struct tm tm;
-	int n;
+	int n, color = logcolor();
 
 	vsnprintf(msg, sizeof(msg), fmt, ap);
 	msg[strcspn(msg, "\n")] = '\0';
 	clock_gettime(CLOCK_REALTIME, &ts);
 	gmtime_r(&ts.tv_sec, &tm);
 	strftime(stamp, sizeof(stamp), "%Y-%m-%dT%H:%M:%S", &tm);
-	n = snprintf(line, sizeof(line), "%s.%06ldZ %s %s: %s\n",
-			stamp, ts.tv_nsec / 1000, names[level], target, msg);
+	n = snprintf(line, sizeof(line), "%s.%06ldZ %s%s%s %s: %s\n",
+			stamp, ts.tv_nsec / 1000, color ? colors[level] : "",
+			names[level], color ? "\033[0m" : "", target, msg);
 	if (n >= (int)sizeof(line))
 		n = sizeof(line) - 1;
 	/* a single write keeps lines from different processes apart */
