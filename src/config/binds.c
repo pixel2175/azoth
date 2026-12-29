@@ -119,8 +119,9 @@ parseaction(const Node *bind, void (**func)(const Arg *), Arg *a)
 		return 0;
 	for (j = 0; j < LENGTH(actions); j++) {
 		if (!strcmp(name, actions[j].name)) {
+			const Value *v = prop(n, "focus", KDL_TYPE_BOOLEAN);
 			*func = actions[j].func;
-			a->i = actions[j].i;
+			a->i = actions[j].i | (*func == tagmon && v && v->num ? FOLLOW : 0);
 			return 1;
 		}
 	}

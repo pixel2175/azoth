@@ -286,7 +286,13 @@ tagmon(const Arg *arg)
 {
 	Client *sel = focustop(selmon);
 	if (sel && sel != dragged)
-		setmon(sel, dirtomon(arg->i), -1);
+		setmon(sel, dirtomon(arg->i & ~FOLLOW), -1);
+	if (sel && sel != dragged && arg->i & FOLLOW) {
+		focusmon(&(Arg){.i = arg->i & ~FOLLOW});
+		wlr_cursor_warp_closest(cursor, NULL, sel->geom.x + sel->geom.width / 2.0,
+				sel->geom.y + sel->geom.height / 2.0);
+		motionnotify(0, NULL, 0, 0, 0, 0);
+	}
 }
 
 void
