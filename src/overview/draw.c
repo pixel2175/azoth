@@ -193,7 +193,7 @@ setowner(struct wlr_scene_node *node, Client *c)
 }
 
 /* Draws a window stretched to w by h at x, y, its border s times as thick */
-static void
+void
 drawwindow(Client *c, struct wlr_scene_tree *tree, double x, double y,
 		double w, double h, double s, float alpha, const struct wlr_box *clip)
 {

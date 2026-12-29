@@ -7,6 +7,8 @@ void drawframe(Client *c, struct wlr_scene_rect *border,
 		struct wlr_scene_shadow *shadow, struct wlr_scene_blur *bl,
 		const struct wlr_box *whole, const struct wlr_box *vis,
 		int ox, int oy, double s, float alpha);
+void drawwindow(Client *c, struct wlr_scene_tree *tree, double x, double y,
+		double w, double h, double s, float alpha, const struct wlr_box *clip);
 void holdclient(Client *c, int x, int y);
 void clonenode(struct wlr_scene_node *node, struct wlr_scene_tree *dst,
 		double x, double y, double scale, float alpha, const struct wlr_box *clip);

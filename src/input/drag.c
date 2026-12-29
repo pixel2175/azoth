@@ -154,7 +154,8 @@ dragdraw(void)
 		dropclient(c);
 		wlr_scene_node_set_enabled(&c->scene->node, 0);
 		copy = wlr_scene_tree_create(tree);
-		clonenode(&c->scene->node, copy, gx, gy, s,
+		drawwindow(c, copy, gx, gy, c->current.width * s,
+				c->current.height * s, s,
 				c->isfloating ? 1 : GHOST_ALPHA, &sgeom);
 	}
 }
