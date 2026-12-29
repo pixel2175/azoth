@@ -220,8 +220,8 @@ drawwindow(Client *c, struct wlr_scene_tree *tree, double x, double y,
 		color[i] = c->border->color[i] * alpha; /* premultiplied */
 
 	/* from the bottom, as in a real window: blur, shadow, content, border */
-	bl = wlr_scene_blur_create(tree, 0, 0);
-	shadow = wlr_scene_shadow_create(tree, 0, 0, 0, 1, color);
+	bl = blur ? wlr_scene_blur_create(tree, 0, 0) : NULL;
+	shadow = shadows ? wlr_scene_shadow_create(tree, 0, 0, 0, 1, color) : NULL;
 	in = (struct wlr_box){whole.x + t, whole.y + t,
 		whole.width - 2 * t, whole.height - 2 * t};
 	roundbox = &in;

@@ -122,7 +122,8 @@ commitlayersurfacenotify(struct wl_listener *listener, void *data)
 	}
 
 	/* the cached blur of the wallpaper is out of date */
-	if ((layer_surface->surface->current.committed & WLR_SURFACE_STATE_BUFFER)
+	if (l->mon->bgblur
+			&& (layer_surface->surface->current.committed & WLR_SURFACE_STATE_BUFFER)
 			&& (scene_layer == layers[LyrBg]
 			|| l->scene->node.parent == layers[LyrBg]
 			|| l->scene->node.parent == layers[LyrBackdrop]))
@@ -216,7 +217,7 @@ unmaplayersurfacenotify(struct wl_listener *listener, void *data)
 	if (l->layer_surface->output && (l->mon = l->layer_surface->output->data))
 		arrangelayers(l->mon);
 	wl_list_insert(prev, &l->link);
-	if (l->layer_surface->output && l->mon)
+	if (l->layer_surface->output && l->mon && l->mon->bgblur)
 		wlr_scene_optimized_blur_mark_dirty(l->mon->bgblur);
 	if (l->layer_surface->surface == seat->keyboard_state.focused_surface)
 		focusclient(focustop(selmon), NULL, 1);

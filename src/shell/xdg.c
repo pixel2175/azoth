@@ -248,10 +248,10 @@ mapnotify(struct wl_listener *listener, void *data)
 			c->isurgent ? urgentcolor : bordercolor);
 	c->border->node.data = c;
 	/* sized by placeclient(). From the bottom: blur, shadow, content, border */
-	c->shadow = wlr_scene_shadow_create(c->scene, 0, 0, 0, 1, shadowcolor);
-	wlr_scene_node_lower_to_bottom(&c->shadow->node);
-	c->blur = wlr_scene_blur_create(c->scene, 0, 0);
-	wlr_scene_node_lower_to_bottom(&c->blur->node);
+	/* the old ones went away with the previous scene tree */
+	c->shadow = NULL;
+	c->blur = NULL;
+	effectnodes(c);
 
 	/* Initialize client geometry with room for border */
 	c->geom.width += 2 * c->bw;

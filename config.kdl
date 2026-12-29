@@ -189,49 +189,54 @@ layout {
         color "#7fc8ff80"
     }
 
-    // Rounded window corners. A radius of 0 disables them.
-    corners {
-        radius 12
-        only-floating false
-    }
-
-    shadow {
+    // Effects. Shadow and blur are only on if their block is here.
+    decoration {
         // off
-        softness 3          // blur of the edge
-        spread 4             // grows the shadow past the window
-        offset-x 0
-        offset-y 5
-        color "#00000080"    // focused window
-        inactive-color "#0000004d"
-        draw-behind-window false // true shows it through translucent windows
-        only-floating false
-    }
 
-    // From 0.1 to 1. Fullscreen windows are always opaque.
-    opacity {
-        active 0.95
-        inactive 0.9
-    }
+        border {
+            // off             // no border and no rounded corners
+            // Border thickness in logical pixels. Zero disables visible borders.
+            width 3
 
-    // Blur behind translucent windows.
-    blur {
-        // off
-        passes 2
-        radius 5
-        noise 0.02
-        brightness 0.9
-        contrast 0.9
-        saturation 1.7
-    }
+            // Rounded window corners. A radius of 0 disables them.
+            radius 12
+            radius-only-floating false
 
-    border {
-        // Border thickness in logical pixels. Zero disables visible borders.
-        width 3
+            // Focused, unfocused, and urgent window border colors.
+            active-color "#005577"
+            inactive-color "#444444"
+            urgent-color "#ff0000"
+        }
 
-        // Focused, unfocused, and urgent window border colors.
-        active-color "#005577"
-        inactive-color "#444444"
-        urgent-color "#ff0000"
+        shadow {
+            // off
+            softness 3          // blur of the edge
+            spread 4             // grows the shadow past the window
+            offset-x 0
+            offset-y 5
+            color "#00000080"    // focused window
+            inactive-color "#0000004d"
+            draw-behind-window false // true shows it through translucent windows
+            only-floating false
+        }
+
+        // From 0.1 to 1. Fullscreen windows are always opaque.
+        opacity {
+            // off
+            active 0.95
+            inactive 0.9
+        }
+
+        // Blur behind translucent windows.
+        blur {
+            // off
+            passes 2
+            radius 5
+            noise 0.02
+            brightness 0.9
+            contrast 0.9
+            saturation 1.7
+        }
     }
 }
 

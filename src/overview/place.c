@@ -33,6 +33,29 @@ cornerradius(Client *c)
 	return cornerradiusopt;
 }
 
+/* Creates the shadow and blur of a window, or drops them when turned off */
+void
+effectnodes(Client *c)
+{
+	if (shadows && !c->shadow) {
+		c->shadow = wlr_scene_shadow_create(c->scene, 0, 0, 0, 1, shadowcolor);
+	} else if (!shadows && c->shadow) {
+		wlr_scene_node_destroy(&c->shadow->node);
+		c->shadow = NULL;
+	}
+	if (blur && !c->blur) {
+		c->blur = wlr_scene_blur_create(c->scene, 0, 0);
+	} else if (!blur && c->blur) {
+		wlr_scene_node_destroy(&c->blur->node);
+		c->blur = NULL;
+	}
+	/* from the bottom: blur, shadow, content, border */
+	if (c->shadow)
+		wlr_scene_node_lower_to_bottom(&c->shadow->node);
+	if (c->blur)
+		wlr_scene_node_lower_to_bottom(&c->blur->node);
+}
+
 /* Sets the opacity, and rounds the buffers that reach the corners of the window */
 static void
 roundbuffer(struct wlr_scene_buffer *buffer, int sx, int sy, void *data)
@@ -43,12 +66,21 @@ roundbuffer(struct wlr_scene_buffer *buffer, int sx, int sy, void *data)
 		c->current.height - 2 * bw};
 	struct wlr_box part = {sx, sy, buffer->dst_width, buffer->dst_height};
 
-	wlr_scene_buffer_set_corner_radii(buffer,
-			fitcorners(r, r, r, r, &in, &part));
-	wlr_scene_buffer_set_opacity(buffer, c->isfullscreen ? 1.0f
-			: (float)((c->isactive ? activeopacity : inactiveopacity)
-			/* a held tiled window shows where it would land */
-			* (c == dragged && !c->isfloating ? 0.75 : 1)));
+	struct fx_corner_radii corners = fitcorners(r, r, r, r, &in, &part);
+	double alpha = 1;
+
+	/* only touch corners to round them, or to square them again */
+	if (!fx_corner_radii_is_empty(&corners)
+			|| !fx_corner_radii_is_empty(&buffer->corners))
+		wlr_scene_buffer_set_corner_radii(buffer, corners);
+	if (!c->isfullscreen) {
+		if (opacityon)
+			alpha = c->isactive ? activeopacity : inactiveopacity;
+		/* a held tiled window shows where it would land */
+		if (c == dragged && !c->isfloating)
+			alpha *= 0.75;
+	}
+	wlr_scene_buffer_set_opacity(buffer, (float)alpha);
 }
 
 void
@@ -76,43 +108,51 @@ drawframe(Client *c, struct wlr_scene_rect *border,
 	const float *shade = c->isactive ? shadowcolor : shadowinactive;
 	struct wlr_box in = {whole->x + t, whole->y + t,
 		whole->width - 2 * t, whole->height - 2 * t};
+	struct fx_corner_radii corners = fitcorners(outer, outer, outer, outer,
+			whole, vis);
 	struct wlr_box inner;
 	float color[4];
 	int i, visible;
 
+	wlr_scene_node_set_enabled(&border->node, t > 0);
 	wlr_scene_node_set_position(&border->node, vis->x - ox, vis->y - oy);
 	wlr_scene_rect_set_size(border, vis->width, vis->height);
-	wlr_scene_rect_set_corner_radii(border,
-			fitcorners(outer, outer, outer, outer, whole, vis));
+	if (!fx_corner_radii_is_empty(&corners)
+			|| !fx_corner_radii_is_empty(&border->corners))
+		wlr_scene_rect_set_corner_radii(border, corners);
 	wlr_scene_rect_set_clipped_region(border, (struct clipped_region){
 			.area = {in.x - vis->x, in.y - vis->y, in.width, in.height},
 			.corners = fitcorners(radius, radius, radius, radius, whole, vis)});
 
-	/* a shadow can't be cut, so with more outputs a window that is partly
-	 * shown has none, unless it is being dragged */
-	wlr_scene_node_set_enabled(&shadow->node, shadows && !c->isfullscreen
-			&& (c->isfloating || !shadowfloatingonly)
-			&& (c == dragged || wlr_box_equal(vis, whole)
-			|| (!wlr_box_empty(vis) && wl_list_length(&mons) == 1)));
-	for (i = 0; i < 4; i++)
-		color[i] = shade[i] * alpha; /* premultiplied */
-	wlr_scene_node_set_position(&shadow->node,
-			whole->x - ox + dx - grow, whole->y - oy + dy - grow);
-	wlr_scene_shadow_set_size(shadow, whole->width + 2 * grow,
-			whole->height + 2 * grow);
-	wlr_scene_shadow_set_corner_radius(shadow,
-			outer ? outer + grow - sigma : 0);
-	wlr_scene_shadow_set_blur_sigma(shadow, (float)sigma);
-	wlr_scene_shadow_set_color(shadow, color);
-	/* an empty area cuts nothing out */
-	wlr_scene_shadow_set_clipped_region(shadow, (struct clipped_region){
-			.area = {grow - dx, grow - dy,
-				shadowbehind ? 0 : whole->width,
-				shadowbehind ? 0 : whole->height},
-			.corners = corner_radii_all(outer)});
+	if (shadow) {
+		/* a shadow can't be cut, so with more outputs a window that is partly
+		 * shown has none, unless it is being dragged */
+		wlr_scene_node_set_enabled(&shadow->node, shadows && !c->isfullscreen
+				&& (c->isfloating || !shadowfloatingonly)
+				&& (c == dragged || wlr_box_equal(vis, whole)
+				|| (!wlr_box_empty(vis) && wl_list_length(&mons) == 1)));
+		for (i = 0; i < 4; i++)
+			color[i] = shade[i] * alpha; /* premultiplied */
+		wlr_scene_node_set_position(&shadow->node,
+				whole->x - ox + dx - grow, whole->y - oy + dy - grow);
+		wlr_scene_shadow_set_size(shadow, whole->width + 2 * grow,
+				whole->height + 2 * grow);
+		wlr_scene_shadow_set_corner_radius(shadow,
+				outer ? outer + grow - sigma : 0);
+		wlr_scene_shadow_set_blur_sigma(shadow, (float)sigma);
+		wlr_scene_shadow_set_color(shadow, color);
+		/* an empty area cuts nothing out */
+		wlr_scene_shadow_set_clipped_region(shadow, (struct clipped_region){
+				.area = {grow - dx, grow - dy,
+					shadowbehind ? 0 : whole->width,
+					shadowbehind ? 0 : whole->height},
+				.corners = corner_radii_all(outer)});
+	}
 
+	if (!bl)
+		return;
 	visible = wlr_box_intersection(&inner, &in, vis);
-	wlr_scene_node_set_enabled(&bl->node, blur && !c->isfullscreen && visible);
+	wlr_scene_node_set_enabled(&bl->node, !c->isfullscreen && visible);
 	if (!visible)
 		return;
 	wlr_scene_node_set_position(&bl->node, inner.x - ox, inner.y - oy);

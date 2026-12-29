@@ -163,6 +163,7 @@ applywindows(void)
 	Client *c;
 
 	wl_list_for_each(c, &clients, link) {
+		effectnodes(c);
 		client_set_border_color(c, c->isurgent ? urgentcolor
 				: c == focused_client ? focuscolor : bordercolor);
 		if (c->isfullscreen || c->bw == borderpx)
@@ -213,7 +214,9 @@ reload(void *data)
 		i = 0;
 		wl_list_for_each(m, &mons, link) {
 			wlr_scene_rect_set_color(m->fullscreen_bg, fullscreen_bg);
-			wlr_scene_optimized_blur_mark_dirty(m->bgblur);
+			monitorblur(m);
+			if (m->bgblur)
+				wlr_scene_optimized_blur_mark_dirty(m->bgblur);
 			applyoutput(m, &oldrules[i++], monrulefor(m->wlr_output->name));
 			applylayers(m);
 		}

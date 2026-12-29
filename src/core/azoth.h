@@ -347,4 +347,6 @@ struct fx_corner_radii fitcorners(int radius_tl, int radius_tr, int radius_br,
 		int radius_bl, const struct wlr_box *whole, const struct wlr_box *part);
 void roundclient(Client *c);
 void applyblur(void);
+void monitorblur(Monitor *m);
+void effectnodes(Client *c);
 #endif

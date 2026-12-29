@@ -66,7 +66,7 @@ extern int cornerradiusopt, cornerfloatingonly, shadows, shadowsoftness;
 extern float shadowcolor[4], shadowinactive[4];
 extern int shadowspread, shadowx, shadowy, shadowbehind, shadowfloatingonly;
 extern double activeopacity, inactiveopacity;
-extern int blur, blurpasses, blurradius;
+extern int blur, blurpasses, blurradius, opacityon;
 extern double blurnoise, blurbrightness, blurcontrast, blursaturation;
 extern float hintcolor[4];
 extern int inserthint;

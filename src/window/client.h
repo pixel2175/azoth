@@ -286,8 +286,9 @@ client_set_border_color(Client *c, const float color[static 4])
 	wlr_scene_rect_set_color(c->border, color);
 	/* shadow and opacity follow the focus too */
 	c->isactive = color == focuscolor;
-	wlr_scene_shadow_set_color(c->shadow,
-			c->isactive ? shadowcolor : shadowinactive);
+	if (c->shadow)
+		wlr_scene_shadow_set_color(c->shadow,
+				c->isactive ? shadowcolor : shadowinactive);
 	roundclient(c);
 }
 

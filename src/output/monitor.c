@@ -83,7 +83,8 @@ cleanupmon(struct wl_listener *listener, void *data)
 	closemon(m);
 	wlr_scene_node_destroy(&m->ovtree->node);
 	wlr_scene_node_destroy(&m->fullscreen_bg->node);
-	wlr_scene_node_destroy(&m->bgblur->node);
+	if (m->bgblur)
+		wlr_scene_node_destroy(&m->bgblur->node);
 	free(m->scroll);
 	free(m);
 }
@@ -185,9 +186,7 @@ createmon(struct wl_listener *listener, void *data)
 	m->fullscreen_bg = wlr_scene_rect_create(layers[LyrFS], 0, 0, fullscreen_bg);
 	wlr_scene_node_set_enabled(&m->fullscreen_bg->node, 0);
 
-	/* caches the blur of the wallpaper */
-	m->bgblur = wlr_scene_optimized_blur_create(&scene->tree, 0, 0);
-	wlr_scene_node_place_above(&m->bgblur->node, &layers[LyrBg]->node);
+	monitorblur(m);
 
 	/* Adds this to the output layout in the order it was configured.
 	 *
@@ -360,8 +359,10 @@ updatemons(struct wl_listener *listener, void *data)
 
 		wlr_scene_node_set_position(&m->fullscreen_bg->node, m->m.x, m->m.y);
 		wlr_scene_rect_set_size(m->fullscreen_bg, m->m.width, m->m.height);
-		wlr_scene_node_set_position(&m->bgblur->node, m->m.x, m->m.y);
-		wlr_scene_optimized_blur_set_size(m->bgblur, m->m.width, m->m.height);
+		if (m->bgblur) {
+			wlr_scene_node_set_position(&m->bgblur->node, m->m.x, m->m.y);
+			wlr_scene_optimized_blur_set_size(m->bgblur, m->m.width, m->m.height);
+		}
 
 		if (m->lock_surface) {
 			struct wlr_scene_tree *scene_tree = m->lock_surface->surface->data;

@@ -29,14 +29,16 @@ float bordercolor[4] = COLOR(0x444444ff);
 float focuscolor[4] = COLOR(0x005577ff);
 float urgentcolor[4] = COLOR(0xff0000ff);
 float fullscreen_bg[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-int cornerradiusopt = 8, cornerfloatingonly = 0;
-int shadows = 1, shadowsoftness = 20;
+int cornerradiusopt = 0, cornerfloatingonly = 0;
+int shadows = 0, shadowsoftness = 20;
 float shadowcolor[4] = {0.0f, 0.0f, 0.0f, 0.5f};
 float shadowinactive[4] = {0.0f, 0.0f, 0.0f, 0.3f};
 int shadowspread = 0, shadowx = 0, shadowy = 5;
 int shadowbehind = 0, shadowfloatingonly = 0;
 double activeopacity = 1.0, inactiveopacity = 1.0;
-int blur = 1, blurpasses = 2, blurradius = 5;
+int opacityon = 1;
+static int borderon = 1, decorationon = 1;
+int blur = 0, blurpasses = 2, blurradius = 5;
 double blurnoise = 0.02, blurbrightness = 0.9, blurcontrast = 0.9, blursaturation = 1.1;
 float hintcolor[4] = COLOR(0x7fc8ff80); /* niri's */
 int inserthint = 1;
@@ -188,8 +190,7 @@ static const Option options[] = {
 	{"layout", "background-color", COLOR, rootcolor},
 	{"layout", "fullscreen-color", COLOR, fullscreen_bg},
 	{"layout", "center-focused-column", ENUM, &centerfocused, .names = centernames},
-	{"corners", "radius", INT, &cornerradiusopt, 0, 500},
-	{"corners", "only-floating", BOOL, &cornerfloatingonly},
+	{"decoration", "off", NOT, &decorationon},
 	{"shadow", "off", NOT, &shadows},
 	{"shadow", "softness", INT, &shadowsoftness, 1, 200},
 	{"shadow", "color", COLOR, shadowcolor},
@@ -199,6 +200,7 @@ static const Option options[] = {
 	{"shadow", "offset-y", INT, &shadowy, -500, 500},
 	{"shadow", "draw-behind-window", BOOL, &shadowbehind},
 	{"shadow", "only-floating", BOOL, &shadowfloatingonly},
+	{"opacity", "off", NOT, &opacityon},
 	{"opacity", "active", DOUBLE, &activeopacity, 0.1, 1},
 	{"opacity", "inactive", DOUBLE, &inactiveopacity, 0.1, 1},
 	{"blur", "off", NOT, &blur},
@@ -210,6 +212,9 @@ static const Option options[] = {
 	{"blur", "saturation", DOUBLE, &blursaturation, 0, 2},
 	{"insert-hint", "off", NOT, &inserthint},
 	{"insert-hint", "color", PLAINCOLOR, hintcolor},
+	{"border", "off", NOT, &borderon},
+	{"border", "radius", INT, &cornerradiusopt, 0, 500},
+	{"border", "radius-only-floating", BOOL, &cornerfloatingonly},
 	{"border", "width", INT, &borderpx, 0, 1000},
 	{"border", "active-color", COLOR, focuscolor},
 	{"border", "inactive-color", COLOR, bordercolor},
@@ -223,9 +228,9 @@ static const Option options[] = {
 /* blocks of options inside other blocks */
 static const char *subsections[][2] = {{"input", "keyboard"}, {"input", "touchpad"},
 	{"input", "tablet"}, {"input", "mouse"},
-	{"keyboard", "xkb"}, {"layout", "border"}, {"layout", "insert-hint"},
-	{"layout", "corners"}, {"layout", "shadow"}, {"layout", "blur"},
-	{"layout", "opacity"}};
+	{"keyboard", "xkb"}, {"layout", "insert-hint"}, {"layout", "decoration"},
+	{"decoration", "border"}, {"decoration", "shadow"}, {"decoration", "blur"},
+	{"decoration", "opacity"}};
 
 static void setcolumndefault(const Node *n, MonitorRule *r);
 
@@ -557,11 +562,22 @@ readsection(const Node *block)
 		for (j = 0; j < LENGTH(subsections) && (strcmp(subsections[j][0],
 				block->name) || !IS(subsections[j][1])); j++)
 			;
-		if (j < LENGTH(subsections))
+		if (j < LENGTH(subsections)) {
+			/* these cost something, so they are only on if asked for */
+			if (IS("shadow"))
+				shadows = 1;
+			else if (IS("blur"))
+				blur = 1;
 			readsection(n);
-		else if (!setoption(block->name, n) && !setspecial(block->name, n))
+		} else if (!setoption(block->name, n) && !setspecial(block->name, n))
 			BADCONFIG("unknown setting", n->name);
 	}
+	if (!strcmp(block->name, "decoration") && !decorationon)
+		borderon = shadows = blur = opacityon = 0;
+	/* "off" wins, whatever else the block says */
+	if ((!strcmp(block->name, "border") || !strcmp(block->name, "decoration"))
+			&& !borderon)
+		borderpx = cornerradiusopt = 0;
 	if (tablet_output && tablet_towindow)
 		BADCONFIG("use map-to-output or map-to-focused-window, not both",
 				block->name);

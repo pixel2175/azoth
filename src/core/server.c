@@ -190,6 +190,19 @@ applyblur(void)
 			(float)blursaturation);
 }
 
+/* Creates or drops the cached blur of the wallpaper */
+void
+monitorblur(Monitor *m)
+{
+	if (blur && !m->bgblur) {
+		m->bgblur = wlr_scene_optimized_blur_create(&scene->tree, 0, 0);
+		wlr_scene_node_place_above(&m->bgblur->node, &layers[LyrBg]->node);
+	} else if (!blur && m->bgblur) {
+		wlr_scene_node_destroy(&m->bgblur->node);
+		m->bgblur = NULL;
+	}
+}
+
 void
 recreaterenderer(void *data)
 {
@@ -212,7 +225,8 @@ recreaterenderer(void *data)
 
 	wl_list_for_each(m, &mons, link) {
 		wlr_output_init_render(m->wlr_output, alloc, drw);
-		wlr_scene_optimized_blur_mark_dirty(m->bgblur);
+		if (m->bgblur)
+			wlr_scene_optimized_blur_mark_dirty(m->bgblur);
 		/* The frame that found the reset wasn't committed, so there is no next one */
 		wlr_output_update_needs_frame(m->wlr_output);
 	}
