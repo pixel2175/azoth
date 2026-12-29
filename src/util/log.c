@@ -77,13 +77,15 @@ wlrootslog(enum wlr_log_importance importance, const char *fmt, va_list ap)
 {
 	int level = importance == WLR_ERROR ? LogError
 			: importance == WLR_INFO ? LogInfo : LogDebug;
-	const char *end;
 
 	if ((int)importance > log_level)
 		return;
-	/* drop the "[file.c:123] " prefix, except when debugging */
-	if (log_level < WLR_DEBUG && fmt[0] == '[' && (end = strstr(fmt, "] ")))
-		fmt = end + 2;
+	/* drop the "[file.c:123] " prefix and its arguments, except when debugging */
+	if (log_level < WLR_DEBUG && !strncmp(fmt, "[%s:%d] ", 8)) {
+		(void)va_arg(ap, const char *);
+		(void)va_arg(ap, int);
+		fmt += 8;
+	}
 	emit(level, "wlroots", fmt, ap);
 }
 
