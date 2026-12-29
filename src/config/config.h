@@ -28,11 +28,13 @@ typedef struct {
 	int ws;               /* from 1, 0 leaves it on the shown one */
 	int isfloating;       /* -1 leaves it as it is */
 	const char *output;
+	Deco deco;
 } Rule;
 
 typedef struct {
 	const regex_t *ns; /* namespace, NULL matches anything */
 	int backdrop;      /* place-within-backdrop, -1 leaves it as it is */
+	Deco deco;
 } LayerRule;
 
 /* what a hot corner runs, func is NULL for nothing */
@@ -110,6 +112,8 @@ extern Arg *startups;
 extern size_t nstartups;
 
 const Bind *findbind(int kind, uint32_t mods, uint32_t code, int inoverview);
+void windowdeco(Deco *d, const char *appid, const char *title);
+void layerdeco(Deco *d, const char *ns);
 int loadconfig(void);
 void setconfig(const char *file); /* -c: the only config to read */
 int checkconfig(void);            /* -C: returns 0 if it has a problem */

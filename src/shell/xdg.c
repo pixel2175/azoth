@@ -251,6 +251,7 @@ mapnotify(struct wl_listener *listener, void *data)
 	/* the old ones went away with the previous scene tree */
 	c->shadow = NULL;
 	c->blur = NULL;
+	windowdeco(&c->deco, client_get_appid(c), client_get_title(c));
 	effectnodes(c);
 
 	/* Initialize client geometry with room for border */

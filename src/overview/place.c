@@ -28,7 +28,11 @@ fitcorners(int tl, int tr, int br, int bl, const struct wlr_box *whole,
 int
 cornerradius(Client *c)
 {
-	if (c->isfullscreen || (cornerfloatingonly && !c->isfloating))
+	if (c->isfullscreen)
+		return 0;
+	if (c->deco.radius >= 0)
+		return c->deco.radius;
+	if (cornerfloatingonly && !c->isfloating)
 		return 0;
 	return cornerradiusopt;
 }
@@ -37,15 +41,19 @@ cornerradius(Client *c)
 void
 effectnodes(Client *c)
 {
-	if (shadows && !c->shadow) {
+	int wantshadow = c->deco.shadow >= 0 ? c->deco.shadow : shadows;
+	/* rules can only take blur away: decoration {} turns it on */
+	int wantblur = blur && c->deco.blur;
+
+	if (wantshadow && !c->shadow) {
 		c->shadow = wlr_scene_shadow_create(c->scene, 0, 0, 0, 1, shadowcolor);
-	} else if (!shadows && c->shadow) {
+	} else if (!wantshadow && c->shadow) {
 		wlr_scene_node_destroy(&c->shadow->node);
 		c->shadow = NULL;
 	}
-	if (blur && !c->blur) {
+	if (wantblur && !c->blur) {
 		c->blur = wlr_scene_blur_create(c->scene, 0, 0);
-	} else if (!blur && c->blur) {
+	} else if (!wantblur && c->blur) {
 		wlr_scene_node_destroy(&c->blur->node);
 		c->blur = NULL;
 	}
@@ -76,6 +84,8 @@ roundbuffer(struct wlr_scene_buffer *buffer, int sx, int sy, void *data)
 	if (!c->isfullscreen) {
 		if (opacityon)
 			alpha = c->isactive ? activeopacity : inactiveopacity;
+		if (c->deco.opacity >= 0)
+			alpha = c->deco.opacity;
 		/* a held tiled window shows where it would land */
 		if (c == dragged && !c->isfloating)
 			alpha *= 0.75;
@@ -127,8 +137,9 @@ drawframe(Client *c, struct wlr_scene_rect *border,
 	if (shadow) {
 		/* a shadow can't be cut, so with more outputs a window that is partly
 		 * shown has none, unless it is being dragged */
-		wlr_scene_node_set_enabled(&shadow->node, shadows && !c->isfullscreen
-				&& (c->isfloating || !shadowfloatingonly)
+		wlr_scene_node_set_enabled(&shadow->node, !c->isfullscreen
+				&& (c->isfloating || !shadowfloatingonly
+				|| c->deco.shadow == 1)
 				&& (c == dragged || wlr_box_equal(vis, whole)
 				|| (!wlr_box_empty(vis) && wl_list_length(&mons) == 1)));
 		for (i = 0; i < 4; i++)
@@ -163,6 +174,39 @@ drawframe(Client *c, struct wlr_scene_rect *border,
 	/* tiled windows use the cached blur, which is much cheaper */
 	wlr_scene_blur_set_should_only_blur_bottom_layer(bl,
 			!c->isfloating && c != dragged);
+}
+
+static void
+layerbuffer(struct wlr_scene_buffer *buffer, int sx, int sy, void *data)
+{
+	LayerSurface *l = data;
+	struct wlr_scene_surface *ss = wlr_scene_surface_try_from_buffer(buffer);
+
+	if (l->deco.opacity >= 0)
+		wlr_scene_buffer_set_opacity(buffer, l->deco.opacity);
+	/* no blur where the surface is fully transparent */
+	if (l->blur && ss && ss->surface == l->layer_surface->surface)
+		wlr_scene_blur_set_transparency_mask_source(l->blur, buffer);
+}
+
+/* Applies the layer-rule of a layer surface */
+void
+decoratelayer(LayerSurface *l)
+{
+	int want = blur && l->deco.blur == 1;
+
+	if (want && !l->blur) {
+		l->blur = wlr_scene_blur_create(l->scene, 0, 0);
+		wlr_scene_node_lower_to_bottom(&l->blur->node);
+	} else if (!want && l->blur) {
+		wlr_scene_node_destroy(&l->blur->node);
+		l->blur = NULL;
+	}
+	if (l->blur)
+		wlr_scene_blur_set_size(l->blur,
+				l->layer_surface->surface->current.width,
+				l->layer_surface->surface->current.height);
+	wlr_scene_node_for_each_buffer(&l->scene->node, layerbuffer, l);
 }
 
 /* The visible part of a window at x, y. bounds is NULL to show all of it */

@@ -335,6 +335,10 @@ gestures {
 // Rules match windows using regular expressions. The match can use app-id,
 // title, or both. Rule actions are applied to matching windows.
 //
+// window-rule also takes: opacity 0.9, blur true|false, shadow true|false,
+// corner-radius 8. layer-rule takes opacity and blur. Blur needs blur on in
+// layout { decoration {} }
+
 // window-rule {
 //     match app-id="^firefox$"
 //     open-on-workspace 9

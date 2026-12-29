@@ -129,8 +129,10 @@ commitlayersurfacenotify(struct wl_listener *listener, void *data)
 			|| l->scene->node.parent == layers[LyrBackdrop]))
 		wlr_scene_optimized_blur_mark_dirty(l->mon->bgblur);
 
-	if (layer_surface->current.committed == 0 && l->mapped == layer_surface->surface->mapped)
+	if (layer_surface->current.committed == 0 && l->mapped == layer_surface->surface->mapped) {
+		decoratelayer(l);
 		return;
+	}
 	l->mapped = layer_surface->surface->mapped;
 	wlr_scene_node_set_enabled(&l->scene->node, l->mapped);
 
@@ -145,6 +147,7 @@ commitlayersurfacenotify(struct wl_listener *listener, void *data)
 	}
 
 	arrangelayers(l->mon);
+	decoratelayer(l);
 	redraw(l->mon); /* the overview shows a copy */
 	/* A layer surface that no longer wants the keyboard gives it back */
 	if (layer_surface->surface == seat->keyboard_state.focused_surface
@@ -171,13 +174,15 @@ createlayersurface(struct wl_listener *listener, void *data)
 
 	l = layer_surface->data = ecalloc(1, sizeof(*l));
 	l->type = LayerShell;
-	LISTEN(&surface->events.commit, &l->surface_commit, commitlayersurfacenotify);
 	LISTEN(&surface->events.unmap, &l->unmap, unmaplayersurfacenotify);
 	LISTEN(&layer_surface->events.destroy, &l->destroy, destroylayersurfacenotify);
 
 	l->layer_surface = layer_surface;
+	layerdeco(&l->deco, layer_surface->namespace);
 	l->mon = layer_surface->output->data;
 	l->scene_layer = wlr_scene_layer_surface_v1_create(scene_layer, layer_surface);
+	/* after the scene graph's listener, which resets the opacity */
+	LISTEN(&surface->events.commit, &l->surface_commit, commitlayersurfacenotify);
 	l->scene = l->scene_layer->tree;
 	l->popups = surface->data = wlr_scene_tree_create(layer_surface->current.layer
 			< ZWLR_LAYER_SHELL_V1_LAYER_TOP ? layers[LyrTop] : scene_layer);

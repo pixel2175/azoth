@@ -271,10 +271,64 @@ readoutput(const Node *block)
 	PUSH(monrules, nmonrules, r);
 }
 
+#define NODECO ((Deco){-1, -1, -1, -1})
+
+static int
+readdeco(const Node *n, Deco *d)
+{
+	if (IS("opacity"))
+		d->opacity = (float)argnum(n, 0, 0, 1);
+	else if (IS("blur"))
+		d->blur = argbool(n);
+	else if (IS("shadow"))
+		d->shadow = argbool(n);
+	else if (IS("corner-radius"))
+		d->radius = argint(n, 0, 0, 500);
+	else
+		return 0;
+	return 1;
+}
+
+static void
+mergedeco(Deco *d, const Deco *r)
+{
+	if (r->opacity >= 0)
+		d->opacity = r->opacity;
+	if (r->blur >= 0)
+		d->blur = r->blur;
+	if (r->shadow >= 0)
+		d->shadow = r->shadow;
+	if (r->radius >= 0)
+		d->radius = r->radius;
+}
+
+void
+windowdeco(Deco *d, const char *appid, const char *title)
+{
+	const Rule *r;
+
+	*d = NODECO;
+	for (r = rules; r < rules + nrules; r++)
+		if ((!r->title || !regexec(r->title, title, 0, NULL, 0))
+				&& (!r->id || !regexec(r->id, appid, 0, NULL, 0)))
+			mergedeco(d, &r->deco);
+}
+
+void
+layerdeco(Deco *d, const char *ns)
+{
+	const LayerRule *r;
+
+	*d = NODECO;
+	for (r = layerrules; r < layerrules + nlayerrules; r++)
+		if (!r->ns || (ns && !regexec(r->ns, ns, 0, NULL, 0)))
+			mergedeco(d, &r->deco);
+}
+
 static void
 readwindowrule(const Node *block)
 {
-	Rule r = { .isfloating = -1 };
+	Rule r = { .isfloating = -1, .deco = NODECO };
 	size_t i, matches = 0;
 
 	for (i = 0; i < block->nkids; i++) {
@@ -283,6 +337,7 @@ readwindowrule(const Node *block)
 			matches++;
 		} else if (IS("open-floating")) {
 			r.isfloating = argbool(n);
+		} else if (readdeco(n, &r.deco)) {
 		} else if (IS("open-on-output")) {
 			r.output = argstr(n, 0);
 		} else if (IS("open-on-workspace")) {
@@ -319,9 +374,9 @@ readwindowrule(const Node *block)
 }
 
 static void
-addlayerrule(const regex_t *ns, int backdrop)
+addlayerrule(const regex_t *ns, int backdrop, Deco deco)
 {
-	LayerRule r = { ns, backdrop };
+	LayerRule r = { ns, backdrop, deco };
 
 	PUSH(layerrules, nlayerrules, r);
 }
@@ -331,6 +386,7 @@ readlayerrule(const Node *block)
 {
 	size_t i, matches = 0;
 	int backdrop = -1;
+	Deco deco = NODECO;
 
 	for (i = 0; i < block->nkids; i++) {
 		const Node *n = block->kids[i];
@@ -341,18 +397,19 @@ readlayerrule(const Node *block)
 			matches++;
 		} else if (IS("place-within-backdrop")) {
 			backdrop = argbool(n);
+		} else if ((IS("opacity") || IS("blur")) && readdeco(n, &deco)) {
 		} else {
 			BADCONFIG("unknown layer-rule setting", n->name);
 		}
 	}
 	if (!matches)
-		addlayerrule(NULL, backdrop);
+		addlayerrule(NULL, backdrop, deco);
 	/* any of the match lines applies the rule */
 	for (i = 0; i < block->nkids; i++) {
 		const Node *n = block->kids[i];
 
 		if (IS("match"))
-			addlayerrule(compile(n, "namespace"), backdrop);
+			addlayerrule(compile(n, "namespace"), backdrop, deco);
 	}
 }
 
@@ -533,7 +590,7 @@ setspecial(const char *section, const Node *n)
 
 		if (regcomp(re, str, REG_EXTENDED | REG_NOSUB))
 			BADCONFIG("bad regular expression", str);
-		addlayerrule(re, 1);
+		addlayerrule(re, 1, NODECO);
 	} else if (!strcmp(section, "overview") && IS("binds")) {
 		/* read with the other binds */
 	} else if (!strcmp(section, "animations")) {

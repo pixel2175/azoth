@@ -153,8 +153,16 @@ applylayers(Monitor *m)
 	size_t i;
 
 	for (i = 0; i < LENGTH(m->layers); i++)
-		wl_list_for_each(l, &m->layers[i], link)
+		wl_list_for_each(l, &m->layers[i], link) {
+			float old = l->deco.opacity;
+
 			placelayer(l);
+			layerdeco(&l->deco, l->layer_surface->namespace);
+			/* the rule is gone: undo what it set */
+			if (old >= 0 && l->deco.opacity < 0)
+				l->deco.opacity = 1;
+			decoratelayer(l);
+		}
 }
 
 static void
@@ -163,6 +171,7 @@ applywindows(void)
 	Client *c;
 
 	wl_list_for_each(c, &clients, link) {
+		windowdeco(&c->deco, client_get_appid(c), client_get_title(c));
 		effectnodes(c);
 		client_set_border_color(c, c->isurgent ? urgentcolor
 				: c == focused_client ? focuscolor : bordercolor);

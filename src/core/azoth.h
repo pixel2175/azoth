@@ -125,6 +125,12 @@ typedef struct {
 	int kind, active;
 } Spring;
 
+/* what rules can change for one window or layer surface, -1 if they don't */
+typedef struct {
+	float opacity;
+	int blur, shadow, radius;
+} Deco;
+
 typedef struct {
 	/* Must keep this field first */
 	unsigned int type; /* XDGShell or X11* */
@@ -183,6 +189,7 @@ typedef struct {
 	double openstart;    /* nonzero while the opening animation runs */
 	int shown;           /* has been on screen */
 	struct wlr_scene_tree *mirror; /* copy drawn while opening or resizing */
+	Deco deco;
 } Client;
 
 typedef struct {
@@ -209,6 +216,8 @@ typedef struct {
 	struct wl_list link;
 	int mapped;
 	struct wlr_layer_surface_v1 *layer_surface;
+	Deco deco;
+	struct wlr_scene_blur *blur;
 
 	struct wl_listener destroy;
 	struct wl_listener unmap;
@@ -349,4 +358,5 @@ void roundclient(Client *c);
 void applyblur(void);
 void monitorblur(Monitor *m);
 void effectnodes(Client *c);
+void decoratelayer(LayerSurface *l);
 #endif
